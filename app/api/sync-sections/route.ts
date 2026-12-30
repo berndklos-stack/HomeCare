@@ -180,6 +180,8 @@ type CustomerRow = {
   offer_mail_body: string | null;
   order_confirmation_mail_body: string | null;
   personal_number: string | null;
+  legacy_number_conflict: boolean | null;
+  organization_number: string | null;
   portal_login_email: string | null;
   portal_login_history: unknown;
   portal_status: string | null;
@@ -925,6 +927,8 @@ function rowToCustomer(row: CustomerRow, objectRows: ObjectRow[], contactRows: C
     offerMailBody: row.offer_mail_body ?? "",
     orderConfirmationMailBody: row.order_confirmation_mail_body ?? "",
     personalNumber: row.personal_number ?? "",
+    legacyNumberConflict: Boolean(row.legacy_number_conflict),
+    organizationNumber: row.organization_number ?? "",
     phone: primaryContact?.phone ?? "",
     phone2: primaryContact?.phone2 ?? "",
     portalLoginEmail: row.portal_login_email ?? "",
@@ -1635,7 +1639,7 @@ async function loadCustomersSection(supabase: NonNullable<ReturnType<typeof getS
   const [{ data, error }, { data: contactData, error: contactError }, objectRows, conditionData] = await Promise.all([
     supabase
       .from("homecare_customers")
-      .select("id, personal_number, company_name, name, address, billing_address, billing_address_mode, language, portal_login_email, portal_status, balance, notes, report_mail_body, weekly_report_mail_body, offer_mail_body, order_confirmation_mail_body, work_time_visibility, billable, archived, portal_login_history, revision, deleted_at, created_at, updated_at")
+      .select("id, personal_number, legacy_number_conflict, organization_number, company_name, name, address, billing_address, billing_address_mode, language, portal_login_email, portal_status, balance, notes, report_mail_body, weekly_report_mail_body, offer_mail_body, order_confirmation_mail_body, work_time_visibility, billable, archived, portal_login_history, revision, deleted_at, created_at, updated_at")
       .order("name", { ascending: true }),
     supabase
       .from("homecare_customer_contacts")

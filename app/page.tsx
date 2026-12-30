@@ -133,6 +133,8 @@ import {
   prepareCustomerMutations,
   type RevisionedCustomerContact,
 } from "@/lib/customerSync";
+import { findCustomerDuplicates, duplicateCandidatesFromRecord, type CustomerDuplicateCandidate } from "@/lib/customerDuplicates";
+import { CustomerDuplicateDialog, CustomerMergePanel } from "@/components/CustomerIntegrity";
 import { overlayPendingObjectMutations, prepareObjectMutations } from "@/lib/objectSync";
 import { needsProgressPhotoDraftWrite, overlayPendingJobOperations, prepareJobMutations, prepareNoteMutations, prepareProgressMutations, type RevisionMeta } from "@/lib/jobOperationsSync";
 import { overlayPendingReportCommunication, preparePortalMessageMutations, prepareReportMutations } from "@/lib/reportCommunicationSync";
@@ -259,6 +261,8 @@ type CustomerContactRecord = RevisionedCustomerContact;
 
 type CustomerRecord = {
   id: string;
+  legacyNumberConflict?: boolean;
+  organizationNumber?: string;
   personalNumber?: string;
   createdAt?: string;
   company?: string;
@@ -1320,6 +1324,7 @@ type JobQuickMasterDataInput = {
 };
 
 type CustomerFormState = {
+  organizationNumber?: string;
   serviceConditions?: CustomerServiceCondition[];
   personalNumber: string;
   createdAt: string;
@@ -5359,7 +5364,7 @@ function lineAccounting(line: BillingLineItem, accounts: AccountingAccount[] = d
 }
 
 function billingCustomerNumber(customer: CustomerRecord | undefined) {
-  return normalizeReadableNumber(customer?.personalNumber) || customer?.id || "Kundennummer fehlt";
+  return normalizeReadableNumber(customer?.personalNumber) || "Kundennummer fehlt";
 }
 
 function vismaTransferRows(item: BillingRecord, customer: CustomerRecord | undefined, accounts: AccountingAccount[] = defaultVismaChartOfAccounts) {
@@ -7412,6 +7417,7 @@ function formToObject(form: NewObjectFormState, id: string): ObjectRecord {
 
 function emptyCustomerForm(): CustomerFormState {
   return {
+    organizationNumber: "",
     personalNumber: "",
     createdAt: "",
     company: "",
@@ -7442,6 +7448,7 @@ function emptyCustomerForm(): CustomerFormState {
 
 function customerToForm(customer: CustomerRecord): CustomerFormState {
   return {
+    organizationNumber: customer.organizationNumber ?? "",
     serviceConditions: customer.serviceConditions ?? [],
     personalNumber: normalizeReadableNumber(customer.personalNumber),
     createdAt: customer.createdAt || "",
@@ -7471,7 +7478,7 @@ function customerToForm(customer: CustomerRecord): CustomerFormState {
   };
 }
 
-function formToCustomer(form: CustomerFormState, id: string, existingCustomer?: CustomerRecord, generatedPersonalNumber?: string): CustomerRecord {
+function formToCustomer(form: CustomerFormState, id: string, existingCustomer?: CustomerRecord): CustomerRecord {
   const email = form.email.trim();
   const portalLoginEmail = form.portalLoginEmail.trim();
   const address = form.address.trim() || "Eigentümeradresse offen";
@@ -7482,7 +7489,9 @@ function formToCustomer(form: CustomerFormState, id: string, existingCustomer?: 
 
   return {
     id,
-    personalNumber: normalizeReadableNumber(form.personalNumber) || normalizeReadableNumber(existingCustomer?.personalNumber) || generatedPersonalNumber || "001",
+    personalNumber: existingCustomer?.personalNumber ?? "",
+    legacyNumberConflict: existingCustomer?.legacyNumberConflict,
+    organizationNumber: form.organizationNumber?.trim() || "",
     serviceConditions: form.serviceConditions ?? existingCustomer?.serviceConditions ?? [],
     createdAt,
     company: form.company.trim(),
@@ -9130,6 +9139,8 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
   const [pwaStandalone, setPwaStandalone] = useState(false);
   const [newObject, setNewObject] = useState<NewObjectFormState>(emptyObjectForm());
   const [newCustomer, setNewCustomer] = useState<CustomerFormState>(emptyCustomerForm());
+  const [customerDuplicateReview, setCustomerDuplicateReview] = useState<CustomerDuplicateCandidate[]>([]);
+  const [dismissedDuplicateMutationId, setDismissedDuplicateMutationId] = useState("");
   const [newJob, setNewJob] = useState<NewJobFormState>(emptyJobForm());
   const skipNextAutoSaveRef = useRef(false);
   const explicitPersistAtRef = useRef(0);
@@ -9202,6 +9213,8 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
         : current.map((customer) => customer.id === mutation.entityId
           ? {
               ...customer,
+              personalNumber: typeof serverRecord.personal_number === "string" ? serverRecord.personal_number : customer.personalNumber,
+              legacyNumberConflict: Boolean(serverRecord.legacy_number_conflict),
               revision: Number.isFinite(revision) ? Math.max(customer.revision ?? 1, revision) : customer.revision,
               updatedAt,
             }
@@ -9457,6 +9470,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
     onApplied: handleMutationApplied,
   });
   const enqueueSyncMutation = tripSync.enqueue;
+  const duplicateConflict = tripSync.queue.find(m => m.id !== dismissedDuplicateMutationId && m.status === "conflict" && m.error === "CUSTOMER_DUPLICATE_REVIEW" && m.entityType === "customer");
 
   const enqueueTripMutation = useCallback((
     operation: SyncMutationOperation,
@@ -10260,9 +10274,9 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
     persistResourcesFast(adjustedResources);
   }
 
-  function persistCustomersRelational(nextCustomers: CustomerRecord[]) {
-    const prepared = prepareCustomerMutations(customers, nextCustomers);
-    prepared.mutations.forEach((mutation) => enqueueSyncMutation(mutation));
+  function persistCustomersRelational(nextCustomers: CustomerRecord[], duplicateAcknowledgements: Record<string, string[]> = {}) {
+    const prepared = prepareCustomerMutations(customers, nextCustomers, undefined, duplicateAcknowledgements);
+    tripSync.enqueueMany(prepared.mutations);
     setCustomers(prepared.customers);
     const updatedAt = new Date().toISOString();
     persistLocalSections(currentSnapshot({ customers: prepared.customers, updatedAt }), ["customers"]);
@@ -10618,6 +10632,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
   }
 
   function openCreateCustomer() {
+    setCustomerDuplicateReview([]);
     setSection("customers");
     setEditingCustomerId(null);
     setNewCustomer(emptyCustomerForm());
@@ -10625,6 +10640,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
   }
 
   function openEditCustomer(customer: CustomerRecord) {
+    setCustomerDuplicateReview([]);
     setSection("customers");
     setEditingCustomerId(customer.id);
     setNewCustomer(customerToForm(customer));
@@ -10695,12 +10711,15 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
     }
   }
 
-  function saveCustomer() {
+  function saveCustomer(acknowledgedIds: string[] = []) {
+    if (!editingCustomerId) {
+      const candidates = findCustomerDuplicates(newCustomer, customers);
+      if (candidates.some(candidate => !acknowledgedIds.includes(candidate.id))) { setCustomerDuplicateReview(candidates); return; }
+    }
     if (!(newCustomer.serviceConditions ?? []).every(validCustomerServiceCondition)) { setRecordNotice("Bitte die Kundenpreise prüfen."); return; }
     const id = editingCustomerId ?? createEntityId("CUS");
     const existingCustomer = customers.find((customer) => customer.id === editingCustomerId);
-    const generatedPersonalNumber = createReadableNumber(customers.filter((customer) => customer !== existingCustomer).map((customer) => customer.personalNumber));
-    const saved = { ...formToCustomer(newCustomer, id, existingCustomer, generatedPersonalNumber),
+    const saved = { ...formToCustomer(newCustomer, id, existingCustomer),
       serviceConditions: existingCustomer ? existingCustomer.serviceConditions ?? [] : newCustomer.serviceConditions ?? [], archived: existingCustomer?.archived };
     const nextCustomers = editingCustomerId
       ? customers.map((customer) => (customer.id === editingCustomerId ? saved : customer))
@@ -10724,7 +10743,8 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
       return object.ownerCustomerId === saved.id ? { ...object, ownerCustomerId: "" } : object;
     });
 
-    persistCustomersRelational(nextCustomers);
+    persistCustomersRelational(nextCustomers, { [id]: acknowledgedIds });
+    setCustomerDuplicateReview([]);
     persistObjectsRelational(nextObjects);
     setEditingCustomerId(null);
     setSection("customers");
@@ -10738,8 +10758,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
     const existingCustomer = customers.find((customer) => customer.id === editingCustomerId);
     if (!existingCustomer) return;
 
-    const generatedPersonalNumber = createReadableNumber(customers.filter((customer) => customer !== existingCustomer).map((customer) => customer.personalNumber));
-    const saved = { ...formToCustomer(form, editingCustomerId, existingCustomer, generatedPersonalNumber),
+    const saved = { ...formToCustomer(form, editingCustomerId, existingCustomer),
       serviceConditions: existingCustomer.serviceConditions ?? [], archived: existingCustomer.archived };
     const nextCustomers = customers.map((customer) => (customer.id === editingCustomerId ? saved : customer));
     const nextObjects = objects.map((object) => {
@@ -10789,9 +10808,10 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
 
   function createBillingCustomer(input: BillingCustomerInput): BillingCreateResult<{ id: string; name: string }> {
     if (!input.name.trim()) return { error: uiText("Bitte einen Namen eingeben.", language) };
+    if (findCustomerDuplicates(input, customers).length) return { error: "Mögliche Kundendublette. Bitte vorhandenen Kunden wählen oder im Kundenbereich prüfen." };
     const id = createEntityId("CUS");
     const form = { ...emptyCustomerForm(), ...input, language: language === "sv" ? "Schwedisch" : language === "en" ? "Englisch" : "Deutsch" };
-    const saved = formToCustomer(form, id, undefined, createReadableNumber(customers.map(customer => customer.personalNumber)));
+    const saved = formToCustomer(form, id);
     persistCustomersRelational([saved, ...customers]);
     return { value: { id, name: saved.name } };
   }
@@ -10805,8 +10825,8 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
 
   function saveOnboardingCustomer(input: { email: string; name: string; phone: string }) {
     if (!input.name.trim()) return "";
+    if (findCustomerDuplicates(input, customers).length) { setRecordNotice("Mögliche Kundendublette. Bitte im Kundenbereich prüfen."); return ""; }
     const id = createEntityId("CUS");
-    const generatedPersonalNumber = createReadableNumber(customers.map((customer) => customer.personalNumber));
     const form: CustomerFormState = {
       ...emptyCustomerForm(),
       contact: input.name.trim(),
@@ -10815,7 +10835,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
       name: input.name.trim(),
       phone: input.phone.trim(),
     };
-    const saved = formToCustomer(form, id, undefined, generatedPersonalNumber);
+    const saved = formToCustomer(form, id);
     const nextCustomers = [saved, ...customers];
     const nextSettings = {
       ...companySettings,
@@ -10995,11 +11015,11 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
   function createMasterDataFromJob(input: JobQuickMasterDataInput) {
     const existingCustomer = input.customerId
       ? customers.find((customer) => customer.id === input.customerId)
-      : customers.find((customer) => (
-          !customer.archived
-          && input.customerName.trim()
-          && customer.name.trim().toLowerCase() === input.customerName.trim().toLowerCase()
-        ));
+      : undefined;
+    if (!existingCustomer && findCustomerDuplicates({ name: input.customerName, email: input.customerEmail, phone: input.customerPhone }, customers).length) {
+      setRecordNotice("Mögliche Kundendublette. Bitte bestehenden Kunden wählen oder im Kundenbereich prüfen.");
+      return;
+    }
     const customerId = existingCustomer?.id ?? createEntityId("CUS");
     const customerAddress = input.customerAddress.trim() || input.objectAddress.trim() || "Eigentümeradresse offen";
     const savedCustomer: CustomerRecord = existingCustomer ?? formToCustomer({
@@ -11010,7 +11030,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
       email: input.customerEmail.trim(),
       name: input.customerName.trim() || "Neuer Kunde",
       phone: input.customerPhone.trim(),
-    }, customerId, undefined, createReadableNumber(customers.map((customer) => customer.personalNumber)));
+    }, customerId);
     const objectId = createEntityId("OBJ");
     const objectAddress = input.objectAddress.trim() || customerAddress || "Adresse offen";
     const savedObject = formToObject({
@@ -14058,7 +14078,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
                 onArchive={editingCustomer ? () => { if (archiveCustomer(editingCustomer)) { setEditingCustomerId(null); setModal(null); } } : undefined}
                 onDelete={editingCustomer?.archived ? () => { if (deleteCustomer(editingCustomer)) { setEditingCustomerId(null); setModal(null); } } : undefined}
                 onRestore={editingCustomer?.archived ? () => { if (restoreCustomer(editingCustomer)) { setEditingCustomerId(null); setModal(null); } } : undefined}
-                setCustomer={setNewCustomer} onSubmit={saveCustomer} submitLabel={editingCustomerId ? t.saveCustomer : t.createCustomer}
+                setCustomer={setNewCustomer} onSubmit={() => saveCustomer()} submitLabel={editingCustomerId ? t.saveCustomer : t.createCustomer}
               />
             </section> : <>
             {section === "dashboard" && (
@@ -14132,6 +14152,8 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
                 messages={portalMessages}
                 objects={activeObjects}
                 onCreate={openCreateCustomer}
+                onMergeRefresh={async () => { await syncRemoteSnapshot(true); }}
+                onReviewPendingDuplicates={dismissedDuplicateMutationId && tripSync.queue.some(m => m.id === dismissedDuplicateMutationId && m.status === "conflict") ? () => setDismissedDuplicateMutationId("") : undefined}
                 onEdit={openEditCustomer}
                 onMessage={openCustomerMessage}
               />
@@ -14332,6 +14354,15 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
       </section>
 
 
+      {customerDuplicateReview.length > 0 && <CustomerDuplicateDialog language={language} candidates={customerDuplicateReview}
+        onOpen={id => { const customer = customers.find(c => c.id === id); if (customer) openEditCustomer(customer); }}
+        onContinue={() => saveCustomer(customerDuplicateReview.map(c => c.id))}
+        onCancel={() => setCustomerDuplicateReview([])} />}
+      {duplicateConflict && !customerDuplicateReview.length && <CustomerDuplicateDialog language={language}
+        candidates={duplicateCandidatesFromRecord(duplicateConflict.serverRecord)} pending
+        onOpen={id => { setDismissedDuplicateMutationId(duplicateConflict.id); const customer = customers.find(c => c.id === id); if (customer) openEditCustomer(customer); else void syncRemoteSnapshot(true); }}
+        onContinue={() => tripSync.approveDuplicate(duplicateConflict.id, duplicateCandidatesFromRecord(duplicateConflict.serverRecord).map(c => c.id))}
+        onCancel={() => setDismissedDuplicateMutationId(duplicateConflict.id)} />}
       {completedPromptReport && completedPromptObject && (
         <div className="modal-backdrop">
           <section className="modal send-preview-modal report-complete-modal" role="dialog" aria-modal="true" aria-labelledby="report-complete-title">
@@ -16347,6 +16378,8 @@ function CustomersView({
   messages,
   objects,
   onCreate,
+  onMergeRefresh,
+  onReviewPendingDuplicates,
   onEdit,
   onMessage,
 }: {
@@ -16356,6 +16389,8 @@ function CustomersView({
   messages: PortalMessageRecord[];
   objects: ObjectRecord[];
   onCreate: () => void;
+  onMergeRefresh: () => Promise<void>;
+  onReviewPendingDuplicates?: () => void;
   onEdit: (customer: CustomerRecord) => void;
   onMessage: (customer: CustomerRecord) => void;
 }) {
@@ -16454,6 +16489,8 @@ function CustomersView({
           </label>
         </div>
       </div>
+      {onReviewPendingDuplicates && <button className="ghost-button" type="button" onClick={onReviewPendingDuplicates}>{language === "sv" ? "Granska väntande kunddubblett" : language === "en" ? "Review pending duplicate" : "Wartende Kundendublette prüfen"}</button>}
+      <CustomerMergePanel customers={[...customers, ...archivedCustomers]} language={language} onMerged={onMergeRefresh} />
       <div className="customer-overview-scroll">
         <div className="active-fold-group">
         <button className="job-fold-toggle" onClick={() => setActiveCustomersOpen((open) => !open)} type="button">
@@ -16486,7 +16523,7 @@ function CustomersView({
                     <div>
                       <strong>{customer.company || customer.name}</strong>
                       <span>{[customer.company ? customer.name : "", customer.contact, customer.email, customer.phone, customer.phone2, customerLanguageLabel(customer.language), customer.notes].filter(Boolean).join(" · ")}</span>
-                      <small>{tt("Kundennummer")}: {normalizeReadableNumber(customer.personalNumber) || tt("fehlt")} · {tt("angelegt am")}: {formatCreatedAt(customer.createdAt)}</small>
+                      <small>{tt("Kundennummer")}: {normalizeReadableNumber(customer.personalNumber) || tt("wird beim Speichern erstellt")} · {tt("angelegt am")}: {formatCreatedAt(customer.createdAt)} {customer.legacyNumberConflict && <strong> · {language === "sv" ? "Dubbelt kundnummer" : language === "en" ? "Duplicate number" : "Doppelte Kundennummer"}</strong>}</small>
                     </div>
                     <span>{objects.filter((object) => customer.objects.includes(object.id)).map((object) => object.name).join(", ") || tt("Keine Objekte")}</span>
                     <span>{customer.balance}</span>
@@ -16599,7 +16636,7 @@ function CustomersView({
                   <div>
                     <strong>{customer.company || customer.name}</strong>
                     <span>{[customer.company ? customer.name : "", customer.contact, customer.email, customer.phone, customer.phone2].filter(Boolean).join(" · ")}</span>
-                    <small>{tt("Kundennummer")}: {normalizeReadableNumber(customer.personalNumber) || tt("fehlt")} · {tt("angelegt am")}: {formatCreatedAt(customer.createdAt)}</small>
+                    <small>{tt("Kundennummer")}: {normalizeReadableNumber(customer.personalNumber) || tt("wird beim Speichern erstellt")} · {tt("angelegt am")}: {formatCreatedAt(customer.createdAt)} {customer.legacyNumberConflict && <strong> · {language === "sv" ? "Dubbelt kundnummer" : language === "en" ? "Duplicate number" : "Doppelte Kundennummer"}</strong>}</small>
                   </div>
                   <Badge value={tt("archiviert")} />
                 </article>
@@ -25607,6 +25644,7 @@ function CustomerForm({
         <span>{tt("angelegt am")}: {formatCreatedAt(customer.createdAt)}</span>
       </div>
       <label className="wide"><span>{tt("Firma")}</span><input value={customer.company} onChange={(event) => update("company", event.target.value)} placeholder={tt("Firmenname (optional)")} /></label>
+      <label><span>{language === "sv" ? "Organisationsnummer (valfritt)" : language === "en" ? "Company number (optional)" : "Organisationsnummer (optional)"}</span><input value={customer.organizationNumber ?? ""} onChange={(event) => update("organizationNumber", event.target.value)} /></label>
       <label><span>{tt("Vorname")}</span><input value={customerNameParts.firstName} onChange={(event) => updateCustomerName("firstName", event.target.value)} /></label>
       <label><span>{tt("Nachname")}</span><input value={customerNameParts.lastName} onChange={(event) => updateCustomerName("lastName", event.target.value)} /></label>
       <label><span>{tt("Ansprechpartner")}</span><input value={customer.contact} onChange={(event) => update("contact", event.target.value)} /></label>

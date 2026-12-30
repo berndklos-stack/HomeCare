@@ -31,6 +31,10 @@ try {
       if (migration === "20261015200000_company_logo.sql") sql("supabase/tests/company_logo_backfill.sql");
     }
     sql("supabase/tests/company_administration.sql");
+    if (!through || through >= "20261230181000") {
+      sql("supabase/tests/customer_number_and_merge.sql");
+      execFileSync(process.execPath, [resolve("scripts/test-customer-number-concurrency.mjs"), root], { stdio: "inherit" });
+    }
     if (!through || through >= "20261026140000") sql("supabase/tests/consulting_attachments_invoice_fields.sql");
     if (!through || through >= "20261030100000") sql("supabase/tests/consulting_travel_costs.sql");
     sql("supabase/tests/company_logo.sql");

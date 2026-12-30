@@ -6,6 +6,7 @@ import { isLegacyTripValidationConflict, overlappingLegacyTripConflict } from "@
 import { reviewConflictSequence, type ConflictReview } from "@/lib/conflictReview";
 import { retryLegacyReportTimestampFailures } from "@/lib/reportTimestamp";
 import {
+  approveCustomerDuplicate,
   createSyncMutation,
   discardConflictingMutations,
   failSyncMutation,
@@ -159,6 +160,14 @@ export function useSyncQueue({ disabled = false, onApplied }: UseSyncQueueOption
   }, [setQueue]);
   const enqueue = useCallback((input: Parameters<typeof createSyncMutation>[0]) => enqueueMany([input])[0], [enqueueMany]);
 
+  const approveDuplicate = useCallback((id: string, candidateIds: string[]) => {
+    setQueue(current => {
+      const next = approveCustomerDuplicate(current, id, candidateIds);
+      writeSyncQueue(window.localStorage, next);
+      return next;
+    });
+  }, [setQueue]);
+
   const retry = useCallback((mutationId?: string) => {
     setQueue((current) => {
       const next = retrySyncMutation(current, mutationId);
@@ -240,6 +249,7 @@ export function useSyncQueue({ disabled = false, onApplied }: UseSyncQueueOption
   }, [disabled, hydrated, online, queue, reviewConflicts]);
 
   return {
+    approveDuplicate,
     discardConflicts,
     enqueue,
     enqueueMany,

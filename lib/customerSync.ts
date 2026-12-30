@@ -46,6 +46,8 @@ const customerTransientFields = new Set([
   "objects",
   "phone",
   "phone2",
+  "personalNumber",
+  "legacyNumberConflict",
   "revision",
   "updatedAt",
 ]);
@@ -153,6 +155,7 @@ export function prepareCustomerMutations<T extends RevisionedCustomer>(
   currentCustomers: T[],
   nextCustomers: T[],
   now = new Date().toISOString(),
+  duplicateAcknowledgements: Record<string, string[]> = {},
 ) {
   const currentById = new Map(currentCustomers.map((customer) => [customer.id, customer]));
   const nextIds = new Set(nextCustomers.map((customer) => customer.id));
@@ -171,7 +174,7 @@ export function prepareCustomerMutations<T extends RevisionedCustomer>(
         entityId: customer.id,
         entityType: "customer",
         operation: "create",
-        payload: customerMutationPayload(customer),
+        payload: { ...customerMutationPayload(customer), identityEmail: customer.email, identityPhone: customer.phone, identityPhone2: customer.phone2 ?? "", duplicateAcknowledgedIds: duplicateAcknowledgements[customer.id] ?? [] },
         resourceId: customer.id,
       });
     } else if (customerFingerprint(current) !== customerFingerprint(customer)) {
@@ -235,9 +238,10 @@ export function overlayPendingCustomerMutations<T extends RevisionedCustomer>(cu
       return;
     }
     const current = byId.get(mutation.entityId);
+    const { personalNumber: _number, identityEmail: _email, identityPhone: _phone, identityPhone2: _phone2, duplicateAcknowledgedIds: _ack, ...editable } = mutation.payload;
     byId.set(mutation.entityId, {
       ...(current ?? { id: mutation.entityId }),
-      ...mutation.payload,
+      ...editable,
       id: mutation.entityId,
       revision: mutation.expectedRevision === undefined ? 1 : mutation.expectedRevision + 1,
       updatedAt: mutation.updatedAt,

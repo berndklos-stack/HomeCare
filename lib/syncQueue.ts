@@ -197,6 +197,9 @@ export function nextPendingMutation(queue: SyncMutation[]) {
       position < index && previous.entityType === "resource_type" && previous.entityId === mutation.payload.resourceTypeId && previous.status !== "synced")) return false;
     if (mutation.entityType === "object_media" && queue.some((previous) => previous.entityType === "object"
       && previous.entityId === mutation.resourceId && previous.operation === "create" && previous.status !== "synced")) return false;
+    if (queue.some(previous => previous.entityType === "customer" && previous.operation === "create" && previous.status !== "synced" &&
+      ((["customer_contact", "customer_service_condition"].includes(mutation.entityType) && previous.entityId === mutation.resourceId)
+       || previous.entityId === mutation.payload.customerId || previous.entityId === mutation.payload.ownerCustomerId))) return false;
     if (mutation.entityType === "customer_service_condition" && queue.some(previous => previous.operation === "create" && previous.status !== "synced" && (
       (previous.entityType === "customer" && previous.entityId === mutation.resourceId) ||
       (previous.entityType === "service" && previous.entityId === mutation.payload.serviceId)
@@ -244,5 +247,15 @@ export function settleSyncMutation(
 export function failSyncMutation(queue: SyncMutation[], mutationId: string, error: string, now = new Date().toISOString()) {
   return queue.map((mutation) => mutation.id === mutationId
     ? { ...mutation, error, status: "failed" as const, updatedAt: now }
+    : mutation);
+}
+
+// The original conflict remains immutable in the server journal. An explicit
+// approval gets a new mutation ID while preserving the original entity identity.
+export function approveCustomerDuplicate(queue: SyncMutation[], id: string, acknowledgedIds: string[], now = new Date().toISOString()) {
+  return queue.map(mutation => mutation.id === id && mutation.entityType === "customer" && mutation.operation === "create" &&
+    mutation.status === "conflict" && mutation.error === "CUSTOMER_DUPLICATE_REVIEW"
+    ? { ...mutation, id: createStableId(), status: "pending" as const, attempts: 0, error: undefined, serverRecord: undefined,
+        updatedAt: now, payload: { ...mutation.payload, duplicateAcknowledgedIds: acknowledgedIds } }
     : mutation);
 }
