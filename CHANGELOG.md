@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an der Kolaretorp Service App werden hier
 protokolliert. Die App zeigt die aktuelle Version zusätzlich direkt in der
 Oberfläche an.
 
+## 1.428.36 - 2026-12-30
+
+- Kundendubletten-Aktion in einer eigenen, dezenten Aktionszeile der Kundenliste statt ueber dem Listenkopf anzeigen.
+- Layout-Regressionstests fuer Mobil- und Desktopansicht ergaenzt. Keine Datenbankaenderung.
+
 ## 1.428.35 - 2026-12-30
 
 - Kundennummern mandantenbezogen auf dem Server vergeben; bei gleichzeitigen Neuanlagen und Wiederholungen keine doppelten Nummern erzeugen.

@@ -1,10 +1,11 @@
 export const appVersion = {
-  version: "1.428.35",
+  version: "1.428.36",
   releaseDate: "2026-12-30",
   label: "WorkCore",
 };
 
 export const versionHistory = [
+  { version: "1.428.36", date: "2026-12-30", changes: ["Kundendubletten-Aktion dezent und ohne Ueberlagerung unter der Kundensuche platzieren", "Layout-Regressionstests fuer schmale und breite Ansichten ergaenzt; keine Datenbankaenderung"] },
   { version: "1.428.35", date: "2026-12-30", changes: ["Kundennummern mandantengebunden und transaktionssicher auf dem Server vergeben", "Kundendubletten vor der Anlage erkennen und bewusste Freigabe ermoeglichen", "Kunden kontrolliert zusammenfuehren oder bei verschiedenen Kunden eine neue Nummer vergeben; bestehende Beziehungen und geschuetzte Rechnungen erhalten"] },
   { version: "1.428.34", date: "2026-11-16", changes: ["Sammeldownloads mit drei parallelen Abrufen und sichtbarem Fortschritt beschleunigen", "Gemeinsames Groessenlimit, Abbruch und Zeitlimit je Datei erhalten unvollstaendige ZIP-Dateien nicht als Ergebnis", "Portal-Kopfzeile bei langen Dateilisten ausreichend Platz geben, damit Downloadbuttons erreichbar bleiben"] },
   { version: "1.428.33", date: "2026-11-16", changes: ["Dateikopien anhand ihres Inhalts zusammenfassen und alte Originaldateien ueber berechtigte Medienreferenzen wieder laden", "Einsatzberichte, Bilder und Dokumente als getrennte, nach Datum sortierte Gruppen mit kompakten Zeilen und ZIP-Download", "Kunden auf einer eigenen Seite statt im Popup bearbeiten und Preis-Autospeichern gegen veraltete Feldspeicherungen absichern"] },

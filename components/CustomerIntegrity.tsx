@@ -86,7 +86,7 @@ export function CustomerMergePanel({ customers, language, onMerged }: {
     homecare_inventory_movements: ["Lagerhistorie","Lagerhistorik","Stock history"], homecare_portal_access: ["Portalzuordnungen","Portalåtkomst","Portal links"], homecare_media: ["Dateien","Filer","Files"],
   };
   return <div>
-    <button className="ghost-button" type="button" onClick={() => setOpen(!open)}>{t("Kundendubletten prüfen", "Kontrollera kunddubbletter", "Review customer duplicates")}</button>
+    <button className="ghost-button customer-overview-action" type="button" onClick={() => setOpen(!open)}>{t("Kundendubletten prüfen", "Kontrollera kunddubbletter", "Review customer duplicates")}</button>
     {open && <div className="modal-backdrop"><section className="modal" role="dialog" aria-modal="true" aria-labelledby="customer-merge-title">
       <header><h2 id="customer-merge-title">{t("Kundendubletten prüfen", "Kontrollera kunddubbletter", "Review duplicates")}</h2></header>
       <button className="ghost-button" disabled={busy} type="button" onClick={() => void run("audit")}>{t("Doppelte Kundennummern suchen", "Sök dubbla kundnummer", "Find duplicate customer numbers")}</button>

@@ -10575,6 +10575,29 @@ button.media-thumb {
   scrollbar-gutter: stable;
 }
 
+/* Keep secondary customer actions inside the list's grid row, not as extra grid children. */
+.customer-overview-secondary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+  min-width: 0;
+}
+.customer-overview-secondary-actions > div {
+  min-width: 0;
+  max-width: 100%;
+}
+.customer-overview-secondary-actions .customer-overview-action {
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+
 @media (max-width: 820px) {
   .customer-overview-panel {
     display: block;

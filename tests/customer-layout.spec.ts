@@ -24,6 +24,23 @@ for (const width of [320, 390, 820, 1024, 1440]) test(`Kundenspalten und Kommuni
   await page.getByTestId("nav-customers").click();
   const rows = page.locator(".customer-table-list > article");
   await expect(rows).toHaveCount(3);
+  const review = page.getByRole("button", { name: "Kundendubletten prüfen", exact: true });
+  await expect(review).toBeVisible();
+  const search = page.locator(".customer-overview-fixed .list-toolbar");
+  const fold = page.locator(".customer-overview-scroll .active-fold-group > button").first();
+  const reviewBox = (await review.boundingBox())!;
+  const searchBox = (await search.boundingBox())!;
+  const foldBox = (await fold.boundingBox())!;
+  expect(reviewBox.y).toBeGreaterThanOrEqual(searchBox.y + searchBox.height - 1);
+  expect(foldBox.y).toBeGreaterThanOrEqual(reviewBox.y + reviewBox.height - 1);
+  expect(reviewBox.x).toBeGreaterThanOrEqual(0);
+  expect(reviewBox.x + reviewBox.width).toBeLessThanOrEqual(width);
+  expect(await review.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await review.click();
+  const reviewDialog = page.getByRole("dialog", { name: "Kundendubletten prüfen" });
+  await expect(reviewDialog).toBeVisible();
+  await reviewDialog.getByRole("button", { name: "Schließen", exact: true }).click();
+  await expect(reviewDialog).toBeHidden();
   const positions = await rows.evaluateAll(rows => rows.map(row => {
     const selectors = [".customer-row-main > div", ".customer-row-main > span:nth-child(2)", ".customer-row-main > span:nth-child(3)", ".row-actions > mark", ".row-actions > button", ".customer-communication-summary > span"];
     return selectors.map(selector => row.querySelector(selector)!.getBoundingClientRect().x);

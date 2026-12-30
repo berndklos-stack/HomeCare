@@ -16489,9 +16489,11 @@ function CustomersView({
           </label>
         </div>
       </div>
-      {onReviewPendingDuplicates && <button className="ghost-button" type="button" onClick={onReviewPendingDuplicates}>{language === "sv" ? "Granska väntande kunddubblett" : language === "en" ? "Review pending duplicate" : "Wartende Kundendublette prüfen"}</button>}
-      <CustomerMergePanel customers={[...customers, ...archivedCustomers]} language={language} onMerged={onMergeRefresh} />
       <div className="customer-overview-scroll">
+        <div className="customer-overview-secondary-actions">
+          {onReviewPendingDuplicates && <button className="ghost-button customer-overview-action" type="button" onClick={onReviewPendingDuplicates}>{language === "sv" ? "Granska väntande kunddubblett" : language === "en" ? "Review pending duplicate" : "Wartende Kundendublette prüfen"}</button>}
+          <CustomerMergePanel customers={[...customers, ...archivedCustomers]} language={language} onMerged={onMergeRefresh} />
+        </div>
         <div className="active-fold-group">
         <button className="job-fold-toggle" onClick={() => setActiveCustomersOpen((open) => !open)} type="button">
           {activeCustomersOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
