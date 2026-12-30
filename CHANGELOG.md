@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an der Kolaretorp Service App werden hier
 protokolliert. Die App zeigt die aktuelle Version zusätzlich direkt in der
 Oberfläche an.
 
+## 1.428.35 - 2026-12-30
+
+- Kundennummern mandantenbezogen auf dem Server vergeben; bei gleichzeitigen Neuanlagen und Wiederholungen keine doppelten Nummern erzeugen.
+- Moegliche Kundendubletten anhand Name, E-Mail, Telefon und optional Organisationsnummer anzeigen; bewusst bestaetigen oder abbrechen.
+- Kunden nach Vorschau und Bestaetigung zusammenfuehren oder verschiedene Kunden mit doppelter Nummer einzeln korrigieren. Historische Beziehungen und geschuetzte Rechnungen erhalten.
+
 ## 1.428.34 - 2026-11-16
 
 - Sammeldownloads laden bis zu drei Originaldateien gleichzeitig statt alle Dateien nacheinander. Dateinamen und Zuordnung im ZIP bleiben erhalten.

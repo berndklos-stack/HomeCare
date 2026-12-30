@@ -31,7 +31,7 @@ try {
       if (migration === "20261015200000_company_logo.sql") sql("supabase/tests/company_logo_backfill.sql");
     }
     sql("supabase/tests/company_administration.sql");
-    if (!through || through >= "20261230181000") {
+    if (!through || through >= "20261230180210") {
       sql("supabase/tests/customer_number_and_merge.sql");
       execFileSync(process.execPath, [resolve("scripts/test-customer-number-concurrency.mjs"), root], { stdio: "inherit" });
     }
