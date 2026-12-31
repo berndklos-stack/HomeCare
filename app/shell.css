@@ -346,3 +346,12 @@
   .dispatch-fold > summary p { display: none; }
   .app .master-data-tabs:not(.master-data-tabs .master-data-tabs) button { font-size: 16px; padding: 0 12px; }
 }
+
+/* Feinheiten */
+.app :where(h3) { font-size: 16px; }
+.app label.checkbox-line span { min-width: 0; white-space: normal; }
+.profile-menu-panel .theme-toggle { padding: 10px 12px; }
+.app .field-overview-title { color: var(--foreground); font-size: 20px; font-weight: 700; line-height: 1.25; }
+@media (max-width: 780px) {
+  .app .billing-head-actions { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; }
+}

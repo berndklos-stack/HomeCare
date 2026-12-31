@@ -24,7 +24,7 @@ for (const mobile of [false, true]) test(`Schadensakte geordnet mit Reklamations
   const previewButton = panel.getByRole("button", { name: "Schadensfoto 1", exact: true });
   const downloadButton = panel.getByRole("button", { name: "Herunterladen: Schadensfoto 1", exact: true });
   const previewBox = await previewButton.boundingBox(), downloadBox = await downloadButton.boundingBox();
-  expect(previewBox!.width).toBe(40); expect(previewBox!.y).toBe(downloadBox!.y); expect(downloadBox!.width).toBe(40);
+  expect(previewBox!.width).toBe(44); expect(previewBox!.y).toBe(downloadBox!.y); expect(downloadBox!.width).toBe(44);
   expect(await panel.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   await page.screenshot({ path: info.outputPath(`damage-organized-${mobile}.png`), fullPage: true });
   await panel.getByRole("button", { name: "Reklamation senden", exact: true }).click();

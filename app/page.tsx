@@ -17959,7 +17959,7 @@ function FieldView({
     return (
       <section className="field-shell">
         <div className="phone-card">
-          <p>{tt("Mobil vor Ort")}</p>
+          <h2 className="field-overview-title">{tt("Mobil vor Ort")}</h2>
           <div className="field-job-picker">
             <strong>{tt("In Arbeit")}</strong>
             {fieldInProgressJobs.map((job) => {
@@ -19183,7 +19183,7 @@ function BillingView({
           <p>{copy("Abrechnung", "Försäljning", "Sales")}</p>
           <h2>{copy("Kundenrechnungen", "Kundfakturor", "Customer invoices")}</h2>
         </div>
-        <div className="row-actions">
+        <div className="row-actions billing-head-actions">
         <button className="primary-button" type="button" onClick={() => {
           const invoiceDate = currentLocalDateValue();
           setNewDraft({ customerId: "", objectId: "", invoiceDate, dueDate: addDays(invoiceDate, 30), serviceDate: "", notes: "", lines: [{ id: `LINE-${crypto.randomUUID()}`, kind: "Leistung", name: "", quantity: "1", unit: language === "sv" ? "styck" : language === "en" ? "piece" : "Stück", unitPrice: "0", currency: companySettings.currency || "SEK", taxRate: companySettings.vatRate || "25" }] });
