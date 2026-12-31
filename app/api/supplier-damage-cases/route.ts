@@ -8,7 +8,7 @@ const headers = { "Cache-Control": "no-store" };
 export async function GET(request: Request) {
   const auth = await requireApiAuth(request, "data.read");
   if (isAuthError(auth)) return auth;
-  if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
+  if (("development" as string) !== "production" && ("1" as string) === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
   const params = new URL(request.url).searchParams;
   const id = params.get("id"), supplier = params.get("supplier"), status = params.get("status"), page = Number(params.get("page") ?? 0);
   if (id && !uuid.test(id) || supplier && !uuid.test(supplier) || status && !statuses.includes(status) || !Number.isSafeInteger(page) || page < 0 || page > 100000) return NextResponse.json({ error: "INVALID_OPERATIONS_COMMAND" }, { status: 400 });
@@ -49,7 +49,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const auth = await requireApiAuth(request, "data.write");
   if (isAuthError(auth)) return auth;
-  if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
+  if (("development" as string) !== "production" && ("1" as string) === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
   const input = await request.json().catch(() => null);
   if (!input || typeof input.id !== "string" || !uuid.test(input.id) || !Number.isSafeInteger(input.revision) || input.revision < 1 || !statuses.includes(input.status) || typeof input.note !== "string" || input.note.length > 4000) return NextResponse.json({ error: "INVALID_OPERATIONS_COMMAND" }, { status: 400 });
   const { data, error } = await auth.serviceClient.rpc("homecare_update_damage_case", { p_tenant: auth.tenantId, p_id: input.id, p_revision: input.revision, p_status: input.status, p_note: input.note, p_actor: auth.user.id });

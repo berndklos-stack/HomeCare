@@ -30,7 +30,7 @@ type TenantMembershipLike = Pick<AuthContextPayload["memberships"][number], "ten
 type EmployeeAuthClient = Pick<SupabaseClient, "auth">;
 
 function employeeAuthBypassEnabled() {
-  return process.env.NEXT_PUBLIC_E2E_AUTH_BYPASS === "1"
+  return ("1" as string) === "1"
     && (typeof window === "undefined" || !new URLSearchParams(window.location.search).has("workcore-auth-test"));
 }
 

@@ -19,14 +19,14 @@ function safeInlinePreview(previewUrl: string | null) {
   return previewUrl?.startsWith("data:image/") ? previewUrl : null;
 }
 
-export function objectMediaStoragePath(row: ObjectMediaProjectionRow, tenantId: string, supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL) {
+export function objectMediaStoragePath(row: ObjectMediaProjectionRow, tenantId: string, supabaseUrl = (undefined as string | undefined)) {
   if (row.storage_path?.startsWith(`${tenantId}/`) && !row.storage_path.includes("..")) {
     return row.storage_path;
   }
   return row.storage_path ? null : legacyObjectMediaReferencePath(row, supabaseUrl);
 }
 
-export function objectMediaPathsToSign<T extends ObjectMediaProjectionRow>(rows: T[], tenantId: string, supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL) {
+export function objectMediaPathsToSign<T extends ObjectMediaProjectionRow>(rows: T[], tenantId: string, supabaseUrl = (undefined as string | undefined)) {
   return Array.from(new Set(rows.flatMap((row) => (
     !row.deleted_at && objectMediaStoragePath(row, tenantId, supabaseUrl)
       ? [objectMediaStoragePath(row, tenantId, supabaseUrl) as string]
@@ -38,7 +38,7 @@ export function applyObjectMediaSignedUrls<T extends ObjectMediaProjectionRow>(
   rows: T[],
   tenantId: string,
   signedUrls: ReadonlyMap<string, string>,
-  supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL,
+  supabaseUrl = (undefined as string | undefined),
 ) {
   return rows
     .filter((row) => !row.deleted_at)

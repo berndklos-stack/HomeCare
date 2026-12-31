@@ -82,8 +82,8 @@ const weekdayFormatter = new Intl.DateTimeFormat("sv-SE", { timeZone: stockholmT
 const closedJobStatuses = new Set(["erledigt", "abgeschlossen", "abgerechnet", "storniert"]);
 
 function getSupabaseServerClient() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseUrl = (undefined as string | undefined);
+  const supabaseKey = (undefined as string | undefined);
 
   if (!supabaseUrl || !supabaseKey) {
     return null;
@@ -122,7 +122,7 @@ function normalizeDailyMailSettings(settings?: DailyMailSettings): Required<Dail
     reminderSources: settings?.reminderSources ?? "",
     sendTime: sendTimes[0] ?? "06:00",
     sendTimes,
-    toRecipients: settings?.toRecipients ?? process.env.DAILY_JOB_LIST_EMAIL ?? "info@kolaretorp.se",
+    toRecipients: settings?.toRecipients ?? (undefined as string | undefined) ?? "info@kolaretorp.se",
     weekdays: settings?.weekdays?.length ? settings.weekdays : ["1", "2", "3", "4", "5"],
   };
 }
@@ -504,9 +504,9 @@ function mergeCalendarSourceText(primary = "", fallback = "") {
 async function loadCalendarEvents(today: string, settings?: DailyMailSettings) {
   const toDate = addDays(today, 3);
   const reminderToDate = addDays(today, 5);
-  const sources = configuredCalendarSources(mergeCalendarSourceText(settings?.calendarSources, process.env.DAILY_CALENDAR_ICS_URLS));
-  const birthdaySources = configuredCalendarSources(mergeCalendarSourceText(settings?.birthdaySources, process.env.DAILY_BIRTHDAY_ICS_URLS || process.env.FACEBOOK_BIRTHDAY_ICS_URL));
-  const reminderSources = configuredCalendarSources(mergeCalendarSourceText(settings?.reminderSources, process.env.DAILY_REMINDER_ICS_URLS || process.env.APPLE_REMINDER_ICS_URLS));
+  const sources = configuredCalendarSources(mergeCalendarSourceText(settings?.calendarSources, (undefined as string | undefined)));
+  const birthdaySources = configuredCalendarSources(mergeCalendarSourceText(settings?.birthdaySources, (undefined as string | undefined) || (undefined as string | undefined)));
+  const reminderSources = configuredCalendarSources(mergeCalendarSourceText(settings?.reminderSources, (undefined as string | undefined) || (undefined as string | undefined)));
   const load = async (source: { name: string; url: string }) => {
     const response = await fetch(source.url, { cache: "no-store" });
     if (!response.ok) throw new Error(`${source.name}: ${response.status}`);
@@ -676,9 +676,9 @@ export async function buildDailyJobMail(snapshot: AppSnapshot, today: string) {
 }
 
 async function sendResendMail({ cc, html, subject, text, to }: { cc: string[]; html: string; subject: string; text: string; to: string[] }) {
-  const resendApiKey = process.env.RESEND_API_KEY;
-  const fromAddress = process.env.REPORT_SENDER_EMAIL || "info@kolaretorp.se";
-  const primaryRecipients = to.length > 0 ? to : [process.env.DAILY_JOB_LIST_EMAIL || "info@kolaretorp.se"];
+  const resendApiKey = (undefined as string | undefined);
+  const fromAddress = (undefined as string | undefined) || "info@kolaretorp.se";
+  const primaryRecipients = to.length > 0 ? to : [(undefined as string | undefined) || "info@kolaretorp.se"];
   const primaryLookup = new Set(primaryRecipients.map((recipient) => recipient.toLowerCase()));
   const ccRecipients = cc.filter((recipient) => !primaryLookup.has(recipient.toLowerCase()));
 
@@ -721,7 +721,7 @@ async function sendResendMail({ cc, html, subject, text, to }: { cc: string[]; h
 }
 
 async function sendDailyMail(request: Request, tenantId: string, manual = false) {
-  const secret = process.env.CRON_SECRET;
+  const secret = (undefined as string | undefined);
   const authorization = request.headers.get("authorization");
   if (!manual && secret && authorization !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Nicht autorisiert." }, { status: 401 });
@@ -863,7 +863,7 @@ async function sendDailyMail(request: Request, tenantId: string, manual = false)
 }
 
 export async function GET(request: Request) {
-  const cronSecret = process.env.CRON_SECRET;
+  const cronSecret = (undefined as string | undefined);
   const authorization = request.headers.get("authorization");
   if (!cronSecret || authorization !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ error: "Cron-Autorisierung erforderlich." }, { status: 401 });

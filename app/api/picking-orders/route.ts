@@ -6,7 +6,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function GET(request: Request) {
   const auth = await requireApiAuth(request, "data.read");
   if (isAuthError(auth)) return auth;
-  if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
+  if (("development" as string) !== "production" && ("1" as string) === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
   const params = new URL(request.url).searchParams, id = params.get("id"), pickup = params.get("pickup"), code = params.get("code"), job = params.get("job"), page = Number(params.get("page") ?? 0);
   if ((id && !uuid.test(id)) || (pickup && !uuid.test(pickup) && !/^AB-\d{4}-\d{2}-\d{2}-\d{5}$/.test(pickup)) || (code && !/^\d{4}-\d{2}-\d{2}-\d{5}$/.test(code)) || !Number.isSafeInteger(page) || page < 0 || page > 100000) return NextResponse.json({ error: "PICKING_CHANGED" }, { status: 400 });
   let query = auth.client.from("homecare_picking_orders").select("*", { count: "exact" }).eq("tenant_id", auth.tenantId).order("created_at", { ascending: false }).order("id").range(page * 50, page * 50 + 49);
@@ -42,7 +42,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const auth = await requireApiAuth(request, "data.write");
   if (isAuthError(auth)) return auth;
-  if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
+  if (("development" as string) !== "production" && ("1" as string) === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
   const input = await request.json().catch(() => null);
   if (!input || typeof input.id !== "string" || !uuid.test(input.id) || !Number.isSafeInteger(input.revision) || input.revision < 1
     || !["create", "pick", "cancel", "dispatch"].includes(input.action)) return NextResponse.json({ error: "PICKING_CHANGED" }, { status: 400 });

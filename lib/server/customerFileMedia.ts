@@ -7,7 +7,7 @@ import { platformTenantId } from "@/lib/administration";
 export type CustomerMediaRow = { id: string; owner_type: string; owner_id: string; name: string; kind: string; storage_path: string | null; preview_url: string | null; metadata: Record<string, unknown> | null; created_at?: string };
 type Owner = { jobId: string; jobTitle: string; date?: string; reportPdfName?: string; reportId?: string };
 
-export function customerMediaTarget(row: CustomerMediaRow, tenant: string, origin = process.env.NEXT_PUBLIC_SUPABASE_URL) {
+export function customerMediaTarget(row: CustomerMediaRow, tenant: string, origin = (undefined as string | undefined)) {
   const path = row.storage_path;
   const safe = (value: string) => {
     try {

@@ -6,7 +6,7 @@ import { readLocalCache } from "./localCache";
 export type ReportBranding = { name: string; logoUrl?: string; logoStoragePath?: string };
 
 export function reportBrandingSnapshot(): ReportBranding {
-  if (typeof window === "undefined" || (!getActiveTenantId() && process.env.NEXT_PUBLIC_E2E_AUTH_BYPASS !== "1")) return { name: "" };
+  if (typeof window === "undefined" || (!getActiveTenantId() && ("1" as string) !== "1")) return { name: "" };
   try {
     const value = JSON.parse(readLocalCache(window.localStorage, tenantScopedStorageKey("kolaretorp-company-settings")) || "null");
     return { name: typeof value?.name === "string" ? value.name : "", logoUrl: companyLogoSource(value?.logoUrl), logoStoragePath: typeof value?.logoStoragePath === "string" ? value.logoStoragePath : "" };

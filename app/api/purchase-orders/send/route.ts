@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 export async function POST(request: Request) {
   const auth = await requireApiAuth(request, "data.read");
   if (isAuthError(auth)) return auth;
-  if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return NextResponse.json({ error: "PURCHASE_MAIL_E2E_MOCK_REQUIRED" }, { status: 503 });
+  if (("development" as string) !== "production" && ("1" as string) === "1") return NextResponse.json({ error: "PURCHASE_MAIL_E2E_MOCK_REQUIRED" }, { status: 503 });
   if (!membershipAllows(auth.membership, "data.write") || !membershipAllows(auth.membership, "communication.send")) return NextResponse.json({ error: "PERMISSION_DENIED" }, { status: 403 });
   try {
     const input = await request.json();
@@ -50,11 +50,11 @@ export async function POST(request: Request) {
     const previous = await auth.client.from("homecare_purchase_order_emails").select("recipient").eq("tenant_id", auth.tenantId).eq("order_id", order.id).eq("order_revision", order.revision).maybeSingle();
     if (previous.error) return NextResponse.json({ error: "MAIL_UNAVAILABLE" }, { status: 503 });
     if (previous.data) return NextResponse.json({ sent: true, to: previous.data.recipient }, { headers: { "Cache-Control": "no-store" } });
-    if (!process.env.RESEND_API_KEY) return NextResponse.json({ error: "MAIL_UNAVAILABLE" }, { status: 503 });
+    if (!(undefined as string | undefined)) return NextResponse.json({ error: "MAIL_UNAVAILABLE" }, { status: 503 });
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST", signal: AbortSignal.timeout(30000),
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": `purchase-${auth.tenantId}-${order.id}-${order.revision}` },
-      body: JSON.stringify({ from: process.env.REPORT_SENDER_EMAIL || "info@kolaretorp.se", to: [to], subject: emailSubject.trim(), text: emailBody.trim() }),
+      headers: { Authorization: `Bearer ${(undefined as string | undefined)}`, "Content-Type": "application/json", "Idempotency-Key": `purchase-${auth.tenantId}-${order.id}-${order.revision}` },
+      body: JSON.stringify({ from: (undefined as string | undefined) || "info@kolaretorp.se", to: [to], subject: emailSubject.trim(), text: emailBody.trim() }),
     });
     if (!response.ok) return NextResponse.json({ error: "MAIL_FAILED" }, { status: 502 });
     const delivery = await response.json();

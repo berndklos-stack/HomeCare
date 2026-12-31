@@ -13,7 +13,7 @@ export type AppBrandingSettings = {
 
 export const defaultAppBranding = {
   brandNameInternational: "WorkCore",
-  brandNameSweden: "Koll",
+  brandNameSweden: "WorkCore",
   claimEnglish: "Jobs. Projects. Service. Billing.",
   claimGerman: "Aufträge. Projekte. Service. Abrechnung.",
   claimSweden: "Full koll på jobbet.",

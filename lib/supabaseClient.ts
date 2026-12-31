@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseUrl = (undefined as string | undefined);
+const supabaseAnonKey = (undefined as string | undefined);
 let supabaseBrowserClient: ReturnType<typeof createClient> | null = null;
 
 export function getSupabaseBrowserClient() {

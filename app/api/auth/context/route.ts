@@ -7,8 +7,8 @@ export const runtime = "nodejs";
 
 export async function GET(request: Request) {
   const token = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = (undefined as string | undefined);
+  const anonKey = (undefined as string | undefined);
   if (!token || !url || !anonKey) return NextResponse.json({ error: "Authentifizierung erforderlich." }, { status: 401 });
   const authClient = createClient(url, anonKey, { auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
   const { data, error } = await authClient.auth.getUser(token);

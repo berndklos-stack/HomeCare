@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   const auth = await requireApiAuth(request, "resources.manage");
   if (isAuthError(auth)) return auth;
   try {
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = (undefined as string | undefined);
     if (!apiKey) {
       return NextResponse.json({ error: "OPENAI_API_KEY fehlt." }, { status: 500 });
     }
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
           },
         ],
         max_output_tokens: 40,
-        model: process.env.OPENAI_ODOMETER_MODEL || "gpt-4.1-mini",
+        model: (undefined as string | undefined) || "gpt-4.1-mini",
       }),
       headers: {
         Authorization: `Bearer ${apiKey}`,

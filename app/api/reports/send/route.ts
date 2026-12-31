@@ -38,8 +38,8 @@ function htmlBody(text: string) {
 }
 
 async function sendResendReportMail(payload: Required<Pick<SendReportPayload, "attachmentBase64" | "body" | "filename" | "subject" | "to">> & { attachments?: SendReportPayload["attachments"]; cc?: string }) {
-  const resendApiKey = process.env.RESEND_API_KEY;
-  const fromAddress = process.env.REPORT_SENDER_EMAIL || "info@kolaretorp.se";
+  const resendApiKey = (undefined as string | undefined);
+  const fromAddress = (undefined as string | undefined) || "info@kolaretorp.se";
 
   if (!resendApiKey) {
     throw new Error("RESEND_API_KEY fehlt.");

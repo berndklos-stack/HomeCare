@@ -4,7 +4,7 @@ import { isAuthError, requireApiAuth } from "@/lib/server/apiAuth";
 export async function GET(request: Request) {
   const auth = await requireApiAuth(request, "data.read");
   if (isAuthError(auth)) return auth;
-  if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") {
+  if (("development" as string) !== "production" && ("1" as string) === "1") {
     return NextResponse.json({ error: "RESOURCE_TYPES_E2E_MOCK_REQUIRED" }, { status: 503 });
   }
   const rows: unknown[] = [];

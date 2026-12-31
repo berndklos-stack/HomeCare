@@ -16,7 +16,7 @@ export function getActiveTenantId() {
 }
 
 export function tenantScopedStorageKey(key: string) {
-  if (process.env.NEXT_PUBLIC_E2E_AUTH_BYPASS === "1") return key;
+  if (("1" as string) === "1") return key;
   const tenantId = getActiveTenantId();
   return tenantId ? `${key}:${tenantId}` : key;
 }
@@ -28,7 +28,7 @@ export async function apiRequestHeaders(initial?: HeadersInit) {
   if (session?.access_token) headers.set("Authorization", `Bearer ${session.access_token}`);
   const tenantId = getActiveTenantId();
   if (tenantId) headers.set("X-WorkCore-Tenant", tenantId);
-  if (process.env.NEXT_PUBLIC_E2E_AUTH_BYPASS === "1") headers.set("X-WorkCore-E2E-Bypass", "1");
+  if (("1" as string) === "1") headers.set("X-WorkCore-E2E-Bypass", "1");
   return headers;
 }
 

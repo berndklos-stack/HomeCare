@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 const headers = { 'Cache-Control': 'private, no-store' };
 
 function e2e(request: Request) {
-  return process.env.NODE_ENV !== 'production' && process.env.WORKCORE_E2E_AUTH_BYPASS === '1'
+  return ("development" as string) !== 'production' && ("1" as string) === '1'
     && request.headers.get('x-workcore-e2e-bypass') === '1';
 }
 

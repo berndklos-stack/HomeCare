@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const auth = await requireApiAuth(request, "data.read");
   if (isAuthError(auth)) return auth;
   if (!membershipAllows(auth.membership, "data.write") || !membershipAllows(auth.membership, "communication.send")) return failure("PERMISSION_DENIED", 403);
-  if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return failure("E2E_MOCK_REQUIRED", 503);
+  if (("development" as string) !== "production" && ("1" as string) === "1") return failure("E2E_MOCK_REQUIRED", 503);
   try {
     const input = await request.json();
     if (!input || !["preview", "send"].includes(input.action) || typeof input.id !== "string" || !uuid.test(input.id) || !Number.isSafeInteger(input.revision) || input.revision < 1) return failure("INVALID_OPERATIONS_COMMAND", 400);
@@ -53,11 +53,11 @@ export async function POST(request: Request) {
     if (input.token !== token) return failure("COMPLAINT_CHANGED", 409);
     if (typeof input.emailSubject !== "string" || !input.emailSubject.trim() || input.emailSubject.length > 200 || /[\r\n]/.test(input.emailSubject) || typeof input.emailBody !== "string" || !input.emailBody.trim() || input.emailBody.length > 12000) return failure("COMPLAINT_TEXT_INVALID", 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return failure("SUPPLIER_EMAIL_MISSING", 400);
-    if (!process.env.RESEND_API_KEY) return failure("MAIL_UNAVAILABLE", 503);
+    if (!(undefined as string | undefined)) return failure("MAIL_UNAVAILABLE", 503);
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST", signal: AbortSignal.timeout(30000),
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": `complaint-${auth.tenantId}-${item.id}` },
-      body: JSON.stringify({ from: process.env.REPORT_SENDER_EMAIL || "info@kolaretorp.se", to: [to], subject: input.emailSubject.trim(), text: input.emailBody.trim(), attachments }),
+      headers: { Authorization: `Bearer ${(undefined as string | undefined)}`, "Content-Type": "application/json", "Idempotency-Key": `complaint-${auth.tenantId}-${item.id}` },
+      body: JSON.stringify({ from: (undefined as string | undefined) || "info@kolaretorp.se", to: [to], subject: input.emailSubject.trim(), text: input.emailBody.trim(), attachments }),
     });
     if (!response.ok) return failure("MAIL_FAILED", 502);
     const delivery = await response.json();

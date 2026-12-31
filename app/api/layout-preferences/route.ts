@@ -3,7 +3,7 @@ import { isAuthError, requireApiAuth } from '@/lib/server/apiAuth';
 import { defaultLayoutPreferences, navigationOrder, orderedIds, validateLayoutOrder, vehicleBlockOrder } from '@/lib/layoutPreferences';
 
 export const runtime = 'nodejs';
-function e2e(request: Request) { return process.env.NODE_ENV !== 'production' && process.env.WORKCORE_E2E_AUTH_BYPASS === '1' && request.headers.get('x-workcore-e2e-bypass') === '1'; }
+function e2e(request: Request) { return ("development" as string) !== 'production' && ("1" as string) === '1' && request.headers.get('x-workcore-e2e-bypass') === '1'; }
 const projection = (row: { navigation_order?: unknown; vehicle_block_order?: unknown } | null) => ({ navigationOrder: orderedIds(row?.navigation_order, navigationOrder), vehicleBlockOrder: orderedIds(row?.vehicle_block_order, vehicleBlockOrder) });
 export async function GET(request: Request) {
   // Never access real preferences through the local UI test bypass.

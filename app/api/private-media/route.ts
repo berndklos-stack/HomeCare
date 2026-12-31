@@ -8,8 +8,8 @@ export const runtime = "nodejs";
 const privateMediaBucket = "homecare-private-media";
 
 function getSupabaseServerClient() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = (undefined as string | undefined);
+  const supabaseKey = (undefined as string | undefined) || (undefined as string | undefined);
 
   if (!supabaseUrl || !supabaseKey) return null;
   return createClient(supabaseUrl, supabaseKey, {
@@ -34,9 +34,9 @@ export async function GET(request: Request) {
       .eq("preview_url", `/api/private-media?path=${encodeURIComponent(path)}`).is("deleted_at", null);
     let owners = legacyObjectMediaOwners(references ?? [], path);
     if (error) return NextResponse.json({ error: "Mediendatei ist nicht freigegeben." }, { status: 404 });
-    if (!owners.length && process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    if (!owners.length && (undefined as string | undefined)) {
       // A signed URL may have been saved instead of the permanent reference.
-      const origin = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin;
+      const origin = new URL((undefined as string | undefined)).origin;
       const { data: signedReferences, error: signedError } = await auth.client.from("homecare_media")
         .select("owner_id,owner_type,storage_path,preview_url,deleted_at,metadata").eq("tenant_id", auth.tenantId).eq("owner_type", "object")
         .like("preview_url", `${origin}/storage/v1/object/sign/homecare-private-media/${path}?%`).is("deleted_at", null);

@@ -16,8 +16,8 @@ export const runtime = "nodejs";
 const privateMediaBucket = "homecare-private-media";
 
 function getSupabaseServerClient() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseUrl = (undefined as string | undefined);
+  const supabaseKey = (undefined as string | undefined);
   if (!supabaseUrl || !supabaseKey) return null;
   return createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } });
 }
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "INVALID_SCAN_CODE" }, { status: 400 });
   }
   if (mutation.entityType === "operations") {
-    if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") {
+    if (("development" as string) !== "production" && ("1" as string) === "1") {
       return NextResponse.json({ error: "OPERATIONS_E2E_MOCK_REQUIRED" }, { status: 503 });
     }
     try {
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
   }
   if (mutation.entityType === "resource_type") {
     if (!membershipAllows(auth.membership, "resources.manage")) return NextResponse.json({ error: "PERMISSION_DENIED" }, { status: 403 });
-    if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return NextResponse.json({ error: "RESOURCE_TYPES_E2E_MOCK_REQUIRED" }, { status: 503 });
+    if (("development" as string) !== "production" && ("1" as string) === "1") return NextResponse.json({ error: "RESOURCE_TYPES_E2E_MOCK_REQUIRED" }, { status: 503 });
     try {
       validateResourceType(mutation.payload);
       if (!["create", "update"].includes(mutation.operation) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(mutation.entityId)

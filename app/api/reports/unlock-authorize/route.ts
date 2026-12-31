@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   const auth = await requireApiAuth(request, "jobs.manage");
   if (isAuthError(auth)) return auth;
   const payload = await request.json().catch(() => ({})) as { password?: string };
-  const expectedPassword = process.env.REPORT_UNLOCK_PASSWORD || process.env.REPORT_RESET_PASSWORD;
+  const expectedPassword = (undefined as string | undefined) || (undefined as string | undefined);
   if (!expectedPassword) return NextResponse.json({ error: "Freigabe ist nicht konfiguriert." }, { status: 503 });
   if (!payload.password || payload.password !== expectedPassword) {
     return NextResponse.json({ error: "Passwort stimmt nicht." }, { status: 401 });

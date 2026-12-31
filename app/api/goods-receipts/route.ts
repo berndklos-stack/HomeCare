@@ -5,7 +5,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function GET(request: Request) {
  const auth = await requireApiAuth(request, "data.read");
  if (isAuthError(auth)) return auth;
- if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
+ if (("development" as string) !== "production" && ("1" as string) === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
  const params = new URL(request.url).searchParams, id = params.get("id"), page = Number(params.get("page") ?? 0);
  if (id && !uuid.test(id) || !Number.isSafeInteger(page) || page < 0 || page > 100000) return NextResponse.json({ error: "INVALID_OPERATIONS_COMMAND" }, { status: 400 });
  let query = auth.client.from("homecare_goods_receipts").select("id,delivery_number,created_at,actor_user_id,location_id,supplier:homecare_suppliers(company),location:homecare_inventory_locations(name)", { count: "exact" }).eq("tenant_id", auth.tenantId).is("order_id", null).order("created_at", { ascending: false }).order("id").range(page * 50, page * 50 + 49);
@@ -25,7 +25,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
  const auth = await requireApiAuth(request, "data.write");
  if (isAuthError(auth)) return auth;
- if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
+ if (("development" as string) !== "production" && ("1" as string) === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
  const input = await request.json().catch(() => null), payload = input?.payload;
  if (!input || typeof input.id !== "string" || !uuid.test(input.id) || !payload || typeof payload.supplier_id !== "string" || !uuid.test(payload.supplier_id)
   || typeof payload.delivery_number !== "string" || !payload.delivery_number.trim() || payload.delivery_number.length > 120

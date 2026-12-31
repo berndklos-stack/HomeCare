@@ -9,8 +9,8 @@ export const runtime = "nodejs";
 const mediaBucket = "homecare-private-media";
 
 function getSupabaseServerClient() {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const supabaseUrl = (undefined as string | undefined);
+  const supabaseKey = (undefined as string | undefined) || (undefined as string | undefined);
 
   if (!supabaseUrl || !supabaseKey) return null;
   return createClient(supabaseUrl, supabaseKey, {
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Bitte ein Bild, PDF, Office- oder Textdokument bis 4 MB auswählen." }, { status: 400 });
   }
   const name = safePathPart(file.name);
-  if (requestedId && !(process.env.NEXT_PUBLIC_DISABLE_SUPABASE_SYNC === "1" && request.headers.get("x-workcore-e2e-bypass") === "1")) {
+  if (requestedId && !(("1" as string) === "1" && request.headers.get("x-workcore-e2e-bypass") === "1")) {
     const { data: existing, error: lookupError } = await supabase.from("homecare_media")
       .select("id,name,storage_path,metadata,deleted_at").eq("tenant_id", auth.tenantId).eq("id", requestedId).maybeSingle();
     if (lookupError) return NextResponse.json({ error: "Medienreferenz konnte nicht geprüft werden." }, { status: 500 });
@@ -82,7 +82,7 @@ export async function POST(request: Request) {
     }
   }
 
-  if (process.env.NEXT_PUBLIC_DISABLE_SUPABASE_SYNC === "1" && request.headers.get("x-workcore-e2e-bypass") === "1") {
+  if (("1" as string) === "1" && request.headers.get("x-workcore-e2e-bypass") === "1") {
     const id = requestedId || `MEDIA-${crypto.randomUUID()}`;
     return NextResponse.json({
       contentType: file.type || "application/octet-stream",

@@ -4,7 +4,7 @@ import type { ApiAuthContext } from "@/lib/server/apiAuth";
 import { platformTenantId } from "@/lib/administration";
 
 export function isPlatformAdmin(userId: string, tenantId?: string) {
-  return tenantId === platformTenantId && (process.env.WORKCORE_PLATFORM_ADMIN_USER_IDS ?? "").split(",").map(id => id.trim()).filter(Boolean).includes(userId);
+  return tenantId === platformTenantId && ((undefined as string | undefined) ?? "").split(",").map(id => id.trim()).filter(Boolean).includes(userId);
 }
 export function administrationResponse(body: unknown, status = 200) {
   return NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
@@ -28,7 +28,7 @@ export function administrationError(error: unknown) {
   return administrationResponse({ error: key ? known[key] : code === "23505" ? "Die Zuordnung besteht bereits." : "Änderung nicht gespeichert. Bitte Angaben und Berechtigung prüfen." }, code === "42501" ? 403 : code === "P0002" ? 404 : 400);
 }
 export function preventAdministrationTestWrites(request: Request) {
-  if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1" && request.headers.get("x-workcore-e2e-bypass") === "1") {
+  if (("development" as string) !== "production" && ("1" as string) === "1" && request.headers.get("x-workcore-e2e-bypass") === "1") {
     return administrationResponse({ error: "Administrationsänderungen sind mit dem UI-Testzugang gesperrt." }, 503);
   }
   return null;
@@ -47,7 +47,7 @@ export async function invitationIdentity(admin: SupabaseClient, email: string) {
   return created.data.user.id;
 }
 function invitationRedirect() {
-  const origin = process.env.WORKCORE_APP_URL;
+  const origin = (undefined as string | undefined);
   if (!origin || new URL(origin).protocol !== "https:") throw new Error("WORKCORE_APP_URL_REQUIRED");
   return new URL("/auth/accept", origin).toString();
 }
@@ -64,14 +64,14 @@ export async function deliverInvitation(auth: Pick<ApiAuthContext, "serviceClien
   const leased = await (row.last_sent_at ? claim.eq("last_sent_at", row.last_sent_at).lt("last_sent_at", new Date(Date.now() - 60000).toISOString()) : claim.is("last_sent_at", null)).select("id");
   if (leased.error || !leased.data?.length) return { sent: false, error: "Einladung wird bereits versandt. Bitte eine Minute warten." };
   try {
-    if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL) throw new Error("MAIL_NOT_CONFIGURED");
+    if (!(undefined as string | undefined) || !(undefined as string | undefined)) throw new Error("MAIL_NOT_CONFIGURED");
     const user = await admin.auth.admin.getUserById(row.auth_user_id);
     if (user.error || user.data.user.email?.toLowerCase() !== row.email.toLowerCase()) throw new Error("IDENTITY_MISMATCH");
     const link = await admin.auth.admin.generateLink({ type: "magiclink", email: row.email, options: { redirectTo: invitationRedirect() } });
     if (link.error || link.data.user.id !== row.auth_user_id || !link.data.properties.action_link) throw new Error("AUTH_LINK_FAILED");
     const response = await fetch("https://api.resend.com/emails", {
-      method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": `invitation-${invitationId}-${now}` },
-      body: JSON.stringify({ from: process.env.RESEND_FROM_EMAIL, to: [row.email], subject: "WorkCore: Einladung zur Firma", text: `Du wurdest zu WorkCore eingeladen. Melde dich an, um den Firmenzugang zu aktivieren:\n\n${link.data.properties.action_link}\n\nWenn du diese Einladung nicht erwartest, ignoriere diese E-Mail.` }),
+      method: "POST", headers: { Authorization: `Bearer ${(undefined as string | undefined)}`, "Content-Type": "application/json", "Idempotency-Key": `invitation-${invitationId}-${now}` },
+      body: JSON.stringify({ from: (undefined as string | undefined), to: [row.email], subject: "WorkCore: Einladung zur Firma", text: `Du wurdest zu WorkCore eingeladen. Melde dich an, um den Firmenzugang zu aktivieren:\n\n${link.data.properties.action_link}\n\nWenn du diese Einladung nicht erwartest, ignoriere diese E-Mail.` }),
       signal: AbortSignal.timeout(15000),
     });
     if (!response.ok) throw new Error("MAIL_DELIVERY_FAILED");

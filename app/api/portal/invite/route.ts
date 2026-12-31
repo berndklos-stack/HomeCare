@@ -38,7 +38,7 @@ export async function POST(request: Request) {
 
   let invited = false;
   if (!linkError && !linkedUserId) {
-    const redirectTo = process.env.CUSTOMER_PORTAL_URL || new URL("/portal", request.url).toString();
+    const redirectTo = (undefined as string | undefined) || new URL("/portal", request.url).toString();
     const { error: inviteError } = await auth.serviceClient.auth.admin.inviteUserByEmail(email, { redirectTo });
     if (inviteError) return NextResponse.json({ error: inviteError.message }, { status: 400 });
     invited = true;

@@ -4,7 +4,7 @@ import { isAuthError, requireApiAuth } from "@/lib/server/apiAuth";
 export async function GET(request: Request) {
   const auth = await requireApiAuth(request, "data.read");
   if (isAuthError(auth)) return auth;
-  if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
+  if (("development" as string) !== "production" && ("1" as string) === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
   const params = new URL(request.url).searchParams;
   const id = params.get("id");
   const page = Number(params.get("page") ?? 0);
@@ -28,7 +28,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const auth = await requireApiAuth(request, "data.write");
   if (isAuthError(auth)) return auth;
-  if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
+  if (("development" as string) !== "production" && ("1" as string) === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
   let input;
   try { input = await request.json(); } catch { return NextResponse.json({ error: "INVALID_PLAN" }, { status: 400 }); }
   if (!input || typeof input.id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.id) || !Number.isSafeInteger(input.revision) || input.revision < 0

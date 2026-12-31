@@ -8,7 +8,7 @@ const materialColumns = "name,sku,unit,category,sales_price,currency,tax_rate,ac
 export async function GET(request: Request) {
   const auth = await requireApiAuth(request, "data.read");
   if (isAuthError(auth)) return auth;
-  if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
+  if (("development" as string) !== "production" && ("1" as string) === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
   const params = new URL(request.url).searchParams, job = params.get("job"), date = params.get("date");
   if (!job || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return NextResponse.json({ error: "INVALID_MATERIAL_REVIEW" }, { status: 400 });
   try {
@@ -39,7 +39,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const auth = await requireApiAuth(request, "data.write");
   if (isAuthError(auth)) return auth;
-  if (process.env.NODE_ENV !== "production" && process.env.WORKCORE_E2E_AUTH_BYPASS === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
+  if (("development" as string) !== "production" && ("1" as string) === "1") return NextResponse.json({ error: "E2E_MOCK_REQUIRED" }, { status: 503 });
   const input = await request.json().catch(() => null);
   const validQuantity = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0 && Math.abs(value * 1000 - Math.round(value * 1000)) < 0.000001;
   if (!input || !uuid.test(input.id) || typeof input.job !== "string" || !input.job || !/^\d{4}-\d{2}-\d{2}$/.test(input.date)

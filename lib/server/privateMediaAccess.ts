@@ -23,7 +23,7 @@ export function hasReadablePrivateMediaReference(rows: MediaReference[] | null) 
 export function legacyObjectMediaOwners(rows: Array<MediaReference & {
   owner_id: string; storage_path: string | null; preview_url: string | null;
   metadata?: unknown;
-}>, path: string, supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL) {
+}>, path: string, supabaseUrl = (undefined as string | undefined)) {
   if (!path.startsWith("migrated-app-state/") || path.includes("..")) return [];
   return [...new Set(rows.filter((row) => row.owner_type === "object" && !row.deleted_at
     && !row.storage_path && legacyObjectMediaReferencePath(row, supabaseUrl) === path).map((row) => row.owner_id))];
