@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { jsPDF } from "jspdf";
 
 for (const mobile of [false, true]) test(`Schadensakte geordnet mit Reklamationsvorschau ${mobile ? "mobil" : "desktop"}`, async ({ page }, info) => {
@@ -14,7 +15,7 @@ for (const mobile of [false, true]) test(`Schadensakte geordnet mit Reklamations
     await route.fulfill({ json: { sent: true } });
   });
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click(); await page.getByRole("button", { name: "Lieferanten & Einkauf", exact: true }).click();
+  await openSection(page, "inventory"); await page.getByRole("button", { name: "Lieferanten & Einkauf", exact: true }).click();
   await page.getByRole("tab", { name: "Schadensakten", exact: true }).click();
   await page.getByRole("table", { name: "Schadensakten", exact: true }).getByText("3 Latten gebrochen", { exact: true }).click();
   const panel = page.getByRole("tabpanel", { name: "Schadensakten", exact: true });
@@ -46,7 +47,7 @@ for (const mobile of [false, true]) test(`Einkauf verwendet gemeinsame Reiter ${
   await page.route("**/api/goods-receipts?**", (route) => route.fulfill({ json: { rows: [], count: 0 } }));
   await page.route("**/api/supplier-damage-cases**", (route) => route.fulfill({ json: { rows: [], count: 0 } }));
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click(); await page.getByRole("button", { name: "Lieferanten & Einkauf", exact: true }).click();
+  await openSection(page, "inventory"); await page.getByRole("button", { name: "Lieferanten & Einkauf", exact: true }).click();
   const tabs = page.getByRole("tablist", { name: "Lieferanten & Einkauf", exact: true });
   await expect(tabs.getByRole("tab")).toHaveCount(3);
   for (const name of ["Lieferanten", "Bestellungen", "Schadensakten", "Lieferanten"]) {
@@ -81,7 +82,7 @@ for (const mobile of [false, true]) test(`Lieferant und Schadensakten ohne gesta
   });
   await page.route("**/api/supplier-damage-cases**", (route) => route.fulfill({ json: { rows: [damage], count: 1, photos: [], events: [] } }));
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await page.getByRole("button", { name: "Lieferanten & Einkauf", exact: true }).click();
   await page.getByRole("table", { name: "Lieferanten", exact: true }).getByText(supplier.company, { exact: true }).click();
   const form = page.getByRole("region", { name: "Lieferanten", exact: true });
@@ -110,7 +111,7 @@ for (const mobile of [false, true]) test(`Schadensakte direkt aus Lagerbuchung $
   });
   await page.route("**/api/supplier-damage-cases**", (route) => route.fulfill({ json: new URL(route.request().url()).searchParams.has("summary") ? { count: 1 } : { rows: [damage], count: 1, photos: [], events: [] } }));
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await page.getByRole("tab", { name: "Buchungen", exact: true }).click();
   const table = page.getByRole("table", { name: "Buchungen", exact: true });
   await expect(table).not.toContainText("3 Latten gebrochen");

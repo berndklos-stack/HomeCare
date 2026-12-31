@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection, switchTheme } from "./helpers/navigation";
 
 for (const width of [320, 390, 820, 1440]) for (const withImage of [true, false]) {
   test(`Objektbild in Basisdaten und getrennte Bereiche ${width}px ${withImage ? "mit Bild" : "ohne Bild"}`, async ({ page }, info) => {
@@ -14,8 +15,8 @@ for (const width of [320, 390, 820, 1440]) for (const withImage of [true, false]
     await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
     const firstSteps = page.getByRole("button", { name: "Erste Schritte schließen", exact: true });
     if (await firstSteps.isVisible()) await firstSteps.click();
-    await page.getByTestId("nav-objects").click();
-    await page.getByRole("button", { name: /Projekt · Umbau Birkenweg/ }).click();
+    await openSection(page, "objects");
+    await page.getByRole("button", { name: /Umbau Birkenweg/ }).click();
     const editor = page.locator(".object-editor-page");
     const basics = editor.locator('[data-block-id="basics"]');
     const image = basics.locator(".object-editor-image");
@@ -43,7 +44,7 @@ for (const width of [320, 390, 820, 1440]) for (const withImage of [true, false]
     await editor.locator(".editor-title").scrollIntoViewIfNeeded();
     await page.screenshot({ path: info.outputPath("object-editor.png") });
     if (width === 1440) {
-      await page.getByRole("button", { name: "Dunkelmodus", exact: true }).click();
+      await switchTheme(page, "Dunkelmodus");
       await expect(blocks.first()).toHaveCSS("background-color", "rgb(50, 53, 58)");
       await page.screenshot({ path: info.outputPath("object-editor-dark.png") });
     }

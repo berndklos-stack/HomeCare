@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 
 for (const { width, hideTime } of [{ width: 390, hideTime: false }, { width: 1440, hideTime: false }, { width: 390, hideTime: true }]) test(`Leistung als Kundenbericht vorbereiten und senden ${width}px ${hideTime ? "ohne Zeitangaben" : "mit Zeitangaben"}`, async ({ page }, info) => {
   await page.route("**/api/vehicle-positions**", route => route.fulfill({ json: { data: [] } }));
@@ -28,7 +29,7 @@ for (const { width, hideTime } of [{ width: 390, hideTime: false }, { width: 144
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-jobs").click();
+  await openSection(page, "jobs");
   await page.getByRole("button", { name: "Leistung erfassen", exact: true }).click();
   const editor = page.getByRole("dialog", { name: "Leistung erfassen", exact: true });
   await editor.getByLabel("Datum", { exact: true }).fill("2026-11-15");
@@ -63,7 +64,7 @@ for (const { width, hideTime } of [{ width: 390, hideTime: false }, { width: 144
   expect(sends).toBe(2);
   await page.reload();
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-jobs").click();
+  await openSection(page, "jobs");
   await page.getByRole("button", { name: "Leistungsnachweise (2)", exact: true }).click();
   await page.getByRole("button", { name: "Bericht vorbereiten 2026-11-15", exact: true }).first().click();
   await expect(preview.getByRole("button", { name: "Bereits gesendet", exact: true })).toBeDisabled();

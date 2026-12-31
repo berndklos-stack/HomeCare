@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 
 for (const width of [320, 390, 820, 1440]) {
   test(`Zeitraumauswahl bleibt flach und auf einer Ebene bei ${width}px`, async ({ page }) => {
@@ -9,7 +10,7 @@ for (const width of [320, 390, 820, 1440]) {
     await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
     const firstSteps = page.getByRole("button", { name: "Erste Schritte schließen", exact: true });
     if (await firstSteps.isVisible()) await firstSteps.click();
-    await page.getByTestId("nav-analytics").click();
+    await openSection(page, "analytics");
     await page.getByRole("button", { name: "Freier Zeitraum", exact: true }).click();
     const fields = page.locator(".analytics-period-fields");
     const inputs = fields.locator("input");

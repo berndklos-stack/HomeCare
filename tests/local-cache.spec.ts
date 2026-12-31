@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { createSyncMutation } from "../lib/syncQueue";
 
 const logo = `data:image/png;base64,${"A".repeat(300_000)}`;
@@ -65,7 +66,7 @@ test("Echte localStorage-Quota beim Speichern wird durch IndexedDB aufgefangen",
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Firma", exact: true }).click();
   await page.getByLabel("Firmenname", { exact: true }).fill("Gespeicherte Quota Firma");
   await page.getByRole("button", { name: "Firmenstammdaten speichern", exact: true }).click();

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openProfileMenu } from "./helpers/navigation";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { syncQueueStorageKey } from "../lib/syncQueue";
@@ -64,5 +65,6 @@ test("Konflikt kann zugunsten des Serverstands dauerhaft verworfen werden", asyn
   const remainingConflict = page.getByRole("button", { name: "Synchronisierungskonflikt" });
   if (await remainingConflict.isVisible()) await remainingConflict.click();
   await expect(page.getByText("Der Fortschritt wurde auf einem anderen Gerät geändert.", { exact: true })).toHaveCount(0);
+  await openProfileMenu(page);
   await expect(page.getByRole("button", { name: "Abmelden" })).toBeVisible();
 });

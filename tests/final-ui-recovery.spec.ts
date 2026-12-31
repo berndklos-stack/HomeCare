@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
@@ -19,7 +20,7 @@ test("mobile Vor-Ort-Auswahl öffnet den richtigen Auftrag lokal und übersteht 
 
   await page.goto("/");
   await expect(page.locator("main")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
-  await page.getByTestId("nav-field").click();
+  await openSection(page, "field");
   await expect(page.getByText("Offene Aufträge", { exact: true })).toBeVisible();
 
   await page.context().setOffline(true);
@@ -29,7 +30,7 @@ test("mobile Vor-Ort-Auswahl öffnet den richtigen Auftrag lokal und übersteht 
   await page.context().setOffline(false);
 
   await page.reload();
-  await page.getByTestId("nav-field").click();
+  await openSection(page, "field");
   await expect(page.getByRole("dialog").getByRole("heading", { name: "Gartenpflege und Sichtprüfung" })).toBeVisible();
   expect(legacySectionWrites).toEqual([]);
 });

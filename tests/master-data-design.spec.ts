@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openSection, switchTheme } from "./helpers/navigation";
 import { defaultResourceTypes } from "../lib/resourceTypes";
 
 for (const width of [320, 390, 820, 1440]) test(`Kompakte Firmenadresse bleibt ausgerichtet und gespeichert bei ${width}px`, async ({ page }, info) => {
@@ -12,7 +13,7 @@ for (const width of [320, 390, 820, 1440]) test(`Kompakte Firmenadresse bleibt a
   await page.route("**/api/resource-types", route => route.fulfill({ json: { types: defaultResourceTypes } }));
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.getByRole("navigation", { name: "Stammdaten", exact: true }).getByRole("button", { name: "Firma", exact: true }).click();
   const address = page.getByRole("group", { name: "Firmenadresse", exact: true });
   const street = address.getByRole("textbox", { name: "Straße", exact: true });
@@ -29,7 +30,7 @@ for (const width of [320, 390, 820, 1440]) test(`Kompakte Firmenadresse bleibt a
   await page.locator(".company-details-form").screenshot({ path: info.outputPath(`company-form-${width}.png`) });
   await page.getByRole("button", { name: "Firmenstammdaten speichern", exact: true }).click();
   await page.reload(); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.getByRole("navigation", { name: "Stammdaten", exact: true }).getByRole("button", { name: "Firma", exact: true }).click();
   await expect(street).toHaveValue("Werkstatt 12"); await expect(postcode).toHaveValue("12345"); await expect(city).toHaveValue("Musterort");
 });
@@ -41,13 +42,13 @@ for (const width of [390, 820, 1440]) test(`Stammdaten: Lagerstil, Reiter und Ei
   await page.route("**/api/operations?**", route => route.fulfill({ json: { rows: [], count: 0 } }));
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-inventory").click();
+  await openSection(page, "inventory");
   const warehouse = page.getByRole("navigation", { name: "Operations", exact: true });
   const reference = await warehouse.getByRole("button").first().evaluate(element => {
     const style = getComputedStyle(element);
     return { radius: style.borderRadius, font: style.fontSize, weight: style.fontWeight, background: style.backgroundColor, color: style.color };
   });
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   const tabs = page.getByRole("navigation", { name: "Stammdaten", exact: true });
   const company = tabs.getByRole("button", { name: "Firma", exact: true });
   await company.click();
@@ -89,8 +90,8 @@ for (const width of [390, 820, 1440]) test(`Stammdaten: Lagerstil, Reiter und Ei
   await page.screenshot({ path: `test-results/resource-type-navigation-${width}-${test.info().project.name}.png` });
   await resourceTabs.getByRole("button", { name: "Übersicht", exact: true }).click();
   await expect(page.getByRole("button", { name: "Neue Ressource anlegen", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Dunkelmodus", exact: true }).click();
+  await switchTheme(page, "Dunkelmodus");
   await tabs.getByRole("button", { name: "Firma", exact: true }).click();
-  await expect(company).toHaveCSS("background-color", "rgb(41, 151, 255)");
+  await expect(company).toHaveCSS("background-color", "rgb(241, 243, 244)");
   await page.screenshot({ path: `test-results/master-data-dark-${width}-${test.info().project.name}.png` });
 });

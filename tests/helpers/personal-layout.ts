@@ -6,7 +6,8 @@ export async function keyboardReorder(page: Page, row: Locator, scope: Locator, 
   await handle.focus();
   await page.keyboard.press('Space');
   await expect(row).toHaveClass(/personal-dragging/);
-  await expect(scope.locator('[aria-live="assertive"]').last()).toContainText('Position');
+  // Every menu group announces through its own live region, so ask the closest one.
+  await expect(row.locator('xpath=ancestor::*[.//*[@aria-live="assertive"]][1]').locator('[aria-live="assertive"]').last()).toContainText('Position');
   await page.keyboard.press(direction);
   await expect(scope.locator('.personal-drop-target')).toHaveCount(1);
   await page.keyboard.press('Space');

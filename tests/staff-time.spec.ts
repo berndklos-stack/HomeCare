@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { openSection, switchTheme } from "./helpers/navigation";
 import { formatStaffMinutes, staffLeaveSummary, staffMinutesInMonth, suggestedLeaveDays, validateStaffCommand, type StaffCommand, type StaffTimeData } from "../lib/staffTime";
 import { buildStaffReport, staffReportRows } from "../lib/staffTimeReports";
 import { execFileSync } from "node:child_process";
@@ -142,7 +143,7 @@ for (const width of [390, 820, 1440]) test(`Mitarbeiter stempelt, korrigiert und
   await workspace.getByRole("button", { name: "Zeit nachtragen", exact: true }).click();
   await workspace.getByLabel("Notiz", { exact: true }).fill("Nachtrag test");
   page.once("dialog", dialog => dialog.dismiss());
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await expect(workspace.getByLabel("Notiz", { exact: true })).toHaveValue("Nachtrag test");
   await workspace.getByRole("button", { name: "Speichern", exact: true }).click();
   await expect(workspace.getByRole("alert")).toContainText("Entwurf bleibt erhalten");
@@ -174,7 +175,7 @@ for (const width of [390, 820, 1440]) test(`Mitarbeiter stempelt, korrigiert und
   await workspace.getByRole("heading", { name: "Zeiterfassung", exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: `test-results/staff-time-leave-${width}-${test.info().project.name}.png`, fullPage: true });
   if (width === 390) {
-    await page.getByRole("button", { name: "Dunkelmodus", exact: true }).click();
+    await switchTheme(page, "Dunkelmodus");
     await workspace.getByRole("heading", { name: "Zeiterfassung", exact: true }).scrollIntoViewIfNeeded();
     await page.screenshot({ path: `test-results/staff-time-dark-${test.info().project.name}.png` });
   }

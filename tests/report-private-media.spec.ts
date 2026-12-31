@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { readFileSync } from "node:fs";
 import { objectImageSources } from "../lib/objectMediaImage";
 
@@ -31,15 +32,15 @@ for (const storageOnly of [false, true]) test(`Projektbilder im iPhone-Cache und
     localStorage.setItem("kolaretorp-reports", JSON.stringify([{ id: "PROJECT-REPORT", jobId: "JOB-2407", objectId: object.id, title: "Projekt Bildtest", date: "2026-10-21", summary: "Bild und Logo", media: [], customerComment: "", checklistResults: [] }]));
   }, { path, storageOnly });
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-objects").click();
+  await openSection(page, "objects");
   const thumbnail = page.locator('.object-thumb[role="img"]').first();
   await expect(thumbnail).toHaveCSS("background-image", /blob:/);
-  await page.getByRole("button", { name: /Projekt · Bolet Test/ }).click();
+  await page.getByRole("button", { name: /Bolet Test/ }).click();
   await expect.poll(() => page.locator(".object-editor-image img").evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1);
   await expect.poll(() => page.locator(".object-photo-tile img").first().evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1);
   const settled = fetches; await page.waitForTimeout(800); expect(fetches).toBe(settled);
   await page.getByRole("button", { name: "Zurück zu Projekte & Objekte", exact: true }).click();
-  await page.getByTestId("nav-dashboard").click();
+  await openSection(page, "dashboard");
   await page.getByRole("button", { name: /^1 Berichte$/ }).click();
   await page.getByRole("button", { name: /Projekt Bildtest/ }).first().click();
   const logo = page.locator(".customer-report-head .report-company-logo").first();
@@ -112,7 +113,7 @@ test("Projektfotos zeigen private Uploads sofort und in der vergrößerten Vorsc
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-objects").click();
+  await openSection(page, "objects");
   await page.getByRole("button", { name: "Neues Projekt / Objekt", exact: true }).click();
   await page.getByLabel("Typ").selectOption("Projekt");
   await page.getByLabel("Neues Foto hinzufügen", { exact: true }).setInputFiles({

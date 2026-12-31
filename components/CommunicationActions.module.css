@@ -16,4 +16,4 @@
 .options { position: absolute; top: 50px; left: 0; z-index: 20; min-width: 120px; padding: 4px; border: 1px solid #d1d1d6; border-radius: 8px; background: #fff; box-shadow: 0 4px 16px #0002; }
 .options button { display: block; width: 100%; min-height: 44px; padding: 8px 12px; text-align: left; color: #007aff; background: #fff; border: 0; border-radius: 4px; }
 .options button:hover { background: #f2f7ff; }
-.message { margin: 6px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.message { margin: 6px 0 0; font-size: 14px; overflow-wrap: anywhere; }

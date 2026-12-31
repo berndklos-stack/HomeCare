@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { defaultResourceTypes } from "../lib/resourceTypes";
 
 async function openMaster(page: Page) {
@@ -7,7 +8,7 @@ async function openMaster(page: Page) {
   await page.route("**/api/operations?**", (route) => route.fulfill({ json: { rows: [], active: true, count: 0 } }));
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Stammdaten", exact: true }).click();
+  await openSection(page, "masterData");
 }
 
 for (const width of [390, 820]) test(`Ressourcenfoto erscheint nach Upload in Galerie, Liste und Kachel bei ${width}px`, async ({ page }) => {
@@ -49,7 +50,7 @@ for (const width of [390, 820]) test(`Ressourcenfoto erscheint nach Upload in Ga
   });
   await page.reload();
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByRole("button", { name: "Stammdaten", exact: true }).click();
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Ressourcen", exact: true }).click();
   await expect(page.getByRole("img", { name: "Vorschaubild Foto Rasenmäher", exact: true })).toHaveCSS("background-image", /blob:/);
   await page.getByRole("button", { name: "Ressource Foto Rasenmäher bearbeiten", exact: true }).click();
@@ -95,7 +96,7 @@ for (const mobile of [false, true]) {
     await dialog.getByRole("button", { name: "Ressource schließen", exact: true }).click();
     await page.reload();
     await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByRole("button", { name: "Stammdaten", exact: true }).click();
+    await openSection(page, "masterData");
     await page.getByRole("button", { name: "Ressourcen", exact: true }).click();
     await page.getByRole("button", { name: "Ressource Test Mower bearbeiten", exact: true }).click();
     await expect(dialog.getByLabel("Seriennummer", { exact: true })).toHaveValue("MOWER-SN");
@@ -127,7 +128,7 @@ test("Eigener Ressourcentyp konfiguriert Pflichtfelder und überlebt Reload offl
   await page.context().setOffline(false);
   await page.reload();
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByRole("button", { name: "Stammdaten", exact: true }).click();
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Ressourcen", exact: true }).click();
   await page.getByRole("button", { name: "Neue Ressource anlegen", exact: true }).click();
   const resource = page.locator(".resource-editor-workspace");
@@ -143,7 +144,7 @@ test("Eigener Ressourcentyp konfiguriert Pflichtfelder und überlebt Reload offl
 test("Materialstammdaten bleiben ausschließlich im Lagermodul", async ({ page }) => {
   await openMaster(page);
   await expect(page.locator(".master-data-tabs").getByRole("button", { name: "Material", exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await expect(page.getByRole("button", { name: "Ressourcen", exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Wartung & Prüfungen", exact: true })).toHaveCount(0);
   await page.getByRole("tab", { name: "Stammdaten", exact: true }).click();
@@ -155,9 +156,9 @@ for (const mobile of [false, true]) {
   test(`Wartung und Prüfungen gehören zu Ressourcen ${mobile ? "mobil" : "desktop"}`, async ({ page }) => {
     await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 1000 });
     await openMaster(page);
-    await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+    await openSection(page, "inventory");
     await expect(page.getByRole("button", { name: "Wartung & Prüfungen", exact: true })).toHaveCount(0);
-    await page.getByRole("button", { name: "Stammdaten", exact: true }).click();
+    await openSection(page, "masterData");
     await page.getByRole("button", { name: "Ressourcen", exact: true }).click();
     await page.getByRole("button", { name: "Zuweisungen, Ausstattung & Wartung", exact: true }).click();
     await expect(page.getByRole("button", { name: "Material & Lager", exact: true })).toHaveCount(0);

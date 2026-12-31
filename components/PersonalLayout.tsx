@@ -1,10 +1,10 @@
 "use client";
-import { useState, type HTMLAttributes, type ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { useState, useSyncExternalStore, type HTMLAttributes, type ReactNode } from 'react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { DndContext, KeyboardSensor, MeasuringStrategy, MouseSensor, TouchSensor, closestCorners, pointerWithin, useSensor, useSensors, type Active, type CollisionDetection } from '@dnd-kit/core';
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { orderedIds } from '@/lib/layoutPreferences';
+import { navigationOrder as defaultNavigationOrder, orderedIds } from '@/lib/layoutPreferences';
 import type { LayoutPreferencesController } from '@/lib/useLayoutPreferences';
 
 type Language = 'de' | 'sv' | 'en';
@@ -51,18 +51,46 @@ export function OrderToolbar({ controller, language }: { controller: Pick<Layout
     <span role="status">{controller.saving ? word(language, 'Speichert…', 'Sparar…', 'Saving…') : word(language, 'Nicht gespeichert', 'Inte sparat', 'Not saved')}</span>
   </div>;
 }
-export function PersonalNavigation({ items, selected, select, controller, language, trailing }: { items: { id: string; label: string; icon: ReactNode }[]; selected: string; select: (id: string) => void; controller: LayoutPreferencesController; language: Language; trailing?: ReactNode }) {
+const phoneQuery = '(max-width: 780px)';
+const subscribePhone = (change: () => void) => { const media = window.matchMedia(phoneQuery); media.addEventListener('change', change); return () => media.removeEventListener('change', change); };
+export type NavigationItem = { id: string; label: string; icon: ReactNode };
+export type NavigationGroup = { id: string; label: string; icon: ReactNode; items: NavigationItem[]; trailing?: ReactNode };
+/** Grouped main menu. A group with a single entry is a plain link, all others open in place. The phone sheet shows every group at once. */
+export function PersonalNavigation({ groups, selected, selectedGroup, select, controller, language }: { groups: NavigationGroup[]; selected: string; selectedGroup?: string; select: (id: string) => void; controller: LayoutPreferencesController; language: Language }) {
   const [arranging, setArranging] = useState(false);
-  const ids = orderedIds(controller.preferences.navigationOrder, items.map((item) => item.id));
+  const phone = useSyncExternalStore(subscribePhone, () => window.matchMedia(phoneQuery).matches, () => false);
+  const activeGroup = selectedGroup ?? groups.find(group => group.items.some(item => item.id === selected))?.id ?? '';
+  const [toggled, setToggled] = useState<{ page: string; group: string } | null>(null);
+  const page = `${activeGroup}/${selected}`;
+  // Changing the page always reveals its own group; a manual choice lasts until then.
+  const openGroup = toggled?.page === page ? toggled.group : activeGroup;
+  const stored = controller.preferences.navigationOrder;
+  const customised = !defaultNavigationOrder.every((id, index) => stored[index] === id);
+  const sorted = groups.map(group => { const ids = group.items.map(item => item.id); return { ...group, ids: customised ? orderedIds(stored, ids) : ids }; });
+  const disabled = !controller.ready || controller.saving;
+  const link = (item: NavigationItem, press?: LongPressBindings) => <button {...press} type="button" className={selected === item.id ? 'nav-link active' : 'nav-link'} aria-current={selected === item.id ? 'page' : undefined} data-testid={`nav-${item.id}`} onClick={() => { if (!arranging) select(item.id); }}>{item.icon}<span>{item.label}</span></button>;
   return <div className={`personal-navigation${arranging ? ' personal-arranging' : ''}`} onKeyDownCapture={(event) => { if (arranging && event.key === 'Escape') { event.preventDefault(); setArranging(false); } }}>
     <OrderToolbar controller={controller} language={language}/>
-    <SortableOrder ids={ids} disabled={!controller.ready || controller.saving} language={language} activate={() => setArranging(true)} cancel={() => setArranging(false)} change={(value) => void controller.save('navigationOrder', [...value, ...controller.preferences.navigationOrder.filter(id => !ids.includes(id))])}><nav aria-label={word(language, 'Hauptnavigation', 'Huvudnavigation', 'Main navigation')}>{ids.map((id) => {
-      const item = items.find((entry) => entry.id === id)!;
-      return <SortableRow className="personal-nav-entry" key={id} id={id} label={item.label} language={language} nav disabled={!controller.ready || controller.saving}>{({ handle, press }) => <>
-        <button {...press} type="button" className={selected === id ? 'nav-link active' : 'nav-link'} data-testid={`nav-${id}`} onClick={() => { if (!arranging) select(id); }}>{item.icon}{item.label}</button>
-        {handle}
-      </>}</SortableRow>;
-    })}{trailing}</nav></SortableOrder>
+    <nav aria-label={word(language, 'Hauptnavigation', 'Huvudnavigation', 'Main navigation')}>{sorted.map((group) => {
+      if (group.items.length === 1 && !group.trailing) return <div className="nav-group nav-group-single" key={group.id}>{link(group.items[0])}</div>;
+      const expanded = phone || openGroup === group.id;
+      const current = activeGroup === group.id;
+      const saveOrder = (value: string[]) => {
+        const visible = sorted.flatMap(entry => entry.id === group.id ? value : entry.ids);
+        void controller.save('navigationOrder', [...visible, ...stored.filter(id => !visible.includes(id))]);
+      };
+      return <div className={`nav-group${expanded ? ' nav-group-open' : ''}`} key={group.id}>
+        {phone ? <p className="nav-group-title" id={`nav-group-${group.id}`}>{group.label}</p>
+          : <button type="button" id={`nav-group-${group.id}`} className={`nav-group-toggle${current ? ' current' : ''}`} data-testid={`nav-group-${group.id}`} aria-expanded={expanded} aria-controls={`nav-group-items-${group.id}`} onClick={() => setToggled({ page, group: expanded ? '' : group.id })}>{group.icon}<span>{group.label}</span><ChevronDown className="nav-group-chevron" size={16} aria-hidden="true"/></button>}
+        <div className="nav-group-items" id={`nav-group-items-${group.id}`} role="group" aria-labelledby={`nav-group-${group.id}`} hidden={!expanded}>
+          <SortableOrder ids={group.ids} disabled={disabled} language={language} activate={() => setArranging(true)} cancel={() => setArranging(false)} change={saveOrder}>{group.ids.map((id) => {
+            const item = group.items.find((entry) => entry.id === id)!;
+            return <SortableRow className="personal-nav-entry" key={id} id={id} label={item.label} language={language} nav disabled={disabled}>{({ handle, press }) => <>{link(item, press)}{handle}</>}</SortableRow>;
+          })}</SortableOrder>
+          {group.trailing}
+        </div>
+      </div>;
+    })}</nav>
   </div>;
 }
 export function PersonalVehicleBlocks({ blocks, controller, language, locked = false }: { blocks: { id: string; title: string; count: number; content: ReactNode }[]; controller: LayoutPreferencesController; language: Language; locked?: boolean }) {

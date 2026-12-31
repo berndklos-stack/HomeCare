@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 
 for (const width of [1440, 820, 390]) {
   test(`Startuebersicht zeigt genau vier eindeutige Einstiege bei ${width}px`, async ({ page }) => {
@@ -10,7 +11,6 @@ for (const width of [1440, 820, 390]) {
     const firstSteps = page.getByRole("button", { name: "Erste Schritte schließen", exact: true });
     if (await firstSteps.isVisible()) await firstSteps.click();
     await page.mouse.move(0, 0);
-    await page.getByTestId("nav-dashboard").focus();
     const shortcuts = page.locator('[data-layout-scope="dashboard.shortcuts"]');
     await expect(shortcuts.locator(".workboard-card")).toHaveCount(4);
     await expect(page.locator('[data-layout-scope="dashboard.metrics"]')).toHaveCount(0);
@@ -33,7 +33,7 @@ for (const width of [1440, 820, 390]) {
       } else {
         await expect(page.getByTestId(`nav-${section}`)).toHaveClass(/active/);
       }
-      await page.getByTestId("nav-dashboard").click();
+      await openSection(page, "dashboard");
       await expect(shortcuts.locator(".workboard-card")).toHaveCount(4);
     }
   });

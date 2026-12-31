@@ -15,7 +15,7 @@ for (const width of [1440, 390]) test(`Kommissionierung im Auftrag mit sichtbare
   expect(await dialog.getByRole("table").evaluate((node) => node.scrollWidth <= node.parentElement!.clientWidth)).toBe(true);
   const camera = dialog.getByRole("button", { name: "Mit Kamera scannen", exact: true });
   expect(["flex", "inline-flex"]).toContain(await camera.evaluate((node) => getComputedStyle(node).display));
-  expect(await camera.evaluate((node) => getComputedStyle(node).borderRadius)).toBe("6px");
+  expect(await camera.evaluate((node) => getComputedStyle(node).borderRadius)).toBe("8px");
   if (width > 600) expect(await dialog.evaluate((node) => node.clientWidth)).toBeGreaterThan(1000);
   await page.screenshot({ path: info.outputPath(`picking-layout-${width}.png`), fullPage: true });
 });

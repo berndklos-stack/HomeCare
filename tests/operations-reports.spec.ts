@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { exportOperationsReport } from "../lib/operationsReport";
@@ -39,7 +40,7 @@ for (const width of [320, 820, 1440]) {
       return route.fulfill({ json: { rows: [], count: 0 } });
     });
     await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+    await openSection(page, "inventory");
     await page.getByRole("tab", { name: "Buchungen", exact: true }).click();
     const table = page.getByRole("table", { name: "Buchungen", exact: true });
     await expect(table).toContainText("Behalten 0");

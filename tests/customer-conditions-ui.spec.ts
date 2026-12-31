@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { readFileSync } from "node:fs";
 import { unzipSync } from "fflate";
 
@@ -24,7 +25,7 @@ test.beforeEach(async ({ page }, info) => {
     return route.fulfill({ json: { files: [{ id: "IMG", name: "Haus.jpg", category: "image", jobId: "J1", jobTitle: "Kontrolle Alpha", date: "2026-11-15", source: "/api/customer-files?customerId=C1&id=IMG" }, { id: "DOC", name: "Plan.pdf", category: "document", jobId: "J1", jobTitle: "Kontrolle Alpha", date: "2026-11-15", source: "/api/customer-files?customerId=C1&id=DOC" }] } });
   });
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-customers").click();
+  await openSection(page, "customers");
   await page.locator(".customer-table-list strong").filter({ hasText: "Alpha Kunde" }).first().click();
   await expect(page.getByRole("textbox", { name: "Vorname", exact: true })).toHaveValue("Alpha");
 });
@@ -72,7 +73,7 @@ for (const width of [390, 1440]) {
     await files.getByText("Plan.pdf", { exact: true }).scrollIntoViewIfNeeded();
     await expect(files.getByRole("button", { name: "Herunterladen Plan.pdf", exact: true })).toBeVisible();
     await page.screenshot({ path: info.outputPath("customer-files-page.png") });
-    await page.getByTestId("nav-customers").click();
+    await openSection(page, "customers");
     await expect(page.locator(".customer-editor-workspace")).toHaveCount(0);
     await expect(page.locator(".customer-table-list")).toBeVisible();
   });
@@ -101,7 +102,7 @@ for (const width of [390, 1440]) {
     }
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.getByRole("button", { name: "Zurück zur Kundenübersicht", exact: true }).click();
-    await page.getByTestId("nav-billing").click();
+    await openSection(page, "billing");
     await page.getByRole("button", { name: "Neue Rechnung", exact: true }).click();
     await page.getByLabel("Kunde", { exact: true }).selectOption("C1");
     await page.getByRole("button", { name: "Artikel wählen zu Position 1", exact: true }).click();

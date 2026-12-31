@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 
 test("Auftrags- und Objektcodes bleiben beim Speichern und Wiedereroeffnen erhalten", async ({ page }) => {
   await page.goto("/");
@@ -10,7 +11,7 @@ test("Auftrags- und Objektcodes bleiben beim Speichern und Wiedereroeffnen erhal
   await dialog.getByRole("button", { name: "Auftrag speichern", exact: true }).click();
   await expect(dialog).not.toBeVisible();
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("kolaretorp-jobs") ?? "[]").some((job: { scanCode?: string }) => job.scanCode === "001-JOB"))).toBe(true);
-  await page.getByRole("button", { name: "Projekte & Objekte", exact: true }).click();
+  await openSection(page, "objects");
   const objectRow = page.locator(".object-list article").first();
   await objectRow.click();
   await page.getByLabel("Objektcode", { exact: true }).fill("001-OBJ");

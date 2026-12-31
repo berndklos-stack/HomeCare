@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
+import { switchTheme, openProfileMenu } from "./helpers/navigation";
 
 for (const width of [1440, 390, 360]) for (const theme of ["light", "dark"] as const) {
   test(`Kopfzeile deckt scrollenden Inhalt ab: ${width}px ${theme}`, async ({ page }) => {
@@ -9,7 +10,7 @@ for (const width of [1440, 390, 360]) for (const theme of ["light", "dark"] as c
     await page.goto("/");
     await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
     if (await page.locator("main.app").getAttribute("data-theme") !== theme) {
-      await page.getByRole("button", { name: theme === "dark" ? "Dunkelmodus" : "Hellmodus", exact: true }).click();
+      await switchTheme(page, theme === "dark" ? "Dunkelmodus" : "Hellmodus");
     }
     const header = page.locator(".topbar");
     const workspace = page.locator(".workspace");
@@ -52,15 +53,21 @@ for (const width of [1440, 390, 360]) for (const theme of ["light", "dark"] as c
     expect(style.opacity).toBe("1");
     expect(style.filter).toBe("none");
     expect(style.position).toBe("sticky");
-    for (const control of [page.getByRole("textbox", { name: "Suchen", exact: true }), page.getByRole("combobox", { name: "Sprache", exact: true }),
-      ...["Fahrt", "Aktualisieren", "Abmelden", theme === "dark" ? "Hellmodus" : "Dunkelmodus"].map((name) => page.getByRole("button", { name, exact: true })), page.locator(".sync-status")]) {
-      await expect(control).toBeInViewport();
-      expect(await control.evaluate((element) => {
-        const r = element.getBoundingClientRect();
-        return element.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
-      })).toBe(true);
-    }
-    await expect(header.locator("h1")).toBeInViewport();
+    const expectUncovered = async (controls: Locator[]) => {
+      for (const control of controls) {
+        await expect(control).toBeInViewport();
+        expect(await control.evaluate((element) => {
+          const r = element.getBoundingClientRect();
+          return element.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        })).toBe(true);
+      }
+    };
+    await expectUncovered([page.getByRole("textbox", { name: "Suchen", exact: true }),
+      ...["Fahrt", "Zeiterfassung", "Aktualisieren", "Profil und Einstellungen"].map((name) => page.getByRole("button", { name, exact: true })), page.locator(".sync-status")]);
+    await openProfileMenu(page);
+    await expectUncovered([page.getByRole("combobox", { name: "Sprache", exact: true }),
+      ...["Abmelden", theme === "dark" ? "Hellmodus" : "Dunkelmodus"].map((name) => page.getByRole("button", { name, exact: true }))]);
+    await expect(page.locator(".sidebar h1")).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.screenshot({ path: `test-results/header-layering-${width}-${theme}-${test.info().project.name}.png` });
   });

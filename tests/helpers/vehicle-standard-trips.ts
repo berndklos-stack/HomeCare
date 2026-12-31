@@ -1,11 +1,12 @@
 import { expect, type Page } from '@playwright/test';
+import { openSection } from './navigation';
 import { defaultResourceTypes } from '../../lib/resourceTypes';
 
 export async function openVehicleStandardTrips(page: Page) {
   await page.route('**/api/resource-types', (route) => route.fulfill({ json: { types: defaultResourceTypes.map((type) => ({ ...type, revision: 1 })) } }));
   await page.goto('/');
   await expect(page.locator('main.app')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
-  await page.getByTestId('nav-masterData').click();
+  await openSection(page, 'masterData');
   await page.getByRole('button', { name: 'Ressourcen', exact: true }).click();
   await page.getByRole('button', { name: 'Ressource Servicebil Kolaretorp bearbeiten', exact: true }).click();
   const dialog = page.locator('.resource-editor-workspace');

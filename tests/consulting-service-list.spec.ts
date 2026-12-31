@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openRowMenu, openSection } from "./helpers/navigation";
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { exportServiceListExcel, exportServiceListPdf, filterServiceList, serviceListTotals, serviceListRecipientLanguage, type ServiceListEntry } from "../lib/consultingServiceList";
@@ -52,26 +53,18 @@ for (const width of [1440, 390]) test(`Leistungsliste bei ${width}px: Auswahl un
   }, entries);
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-jobs").click();
+  await openSection(page, "jobs");
   const history = page.getByRole("button", { name: "Leistungsnachweise (3)", exact: true });
   const listButton = page.getByRole("button", { name: "Leistungsliste", exact: true });
   await expect(history).toBeVisible();
   expect(await history.locator("span").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   const historyBox = (await history.boundingBox())!;
-  const listBox = (await listButton.boundingBox())!;
-  expect(listBox.width).toBeLessThan(210);
   expect(historyBox.width).toBeLessThan(260);
   expect(historyBox.x + historyBox.width).toBeLessThanOrEqual(width);
-  const actionButtons = page.locator(".consulting-primary-actions").getByRole("button");
-  await expect(actionButtons).toHaveCount(2);
   await expect(page.locator(".job-row-meta .consulting-entry-button")).toHaveCount(1);
-  for (const button of await page.locator(".consulting-primary-actions > button, .job-row-meta .consulting-entry-button").all()) expect((await button.boundingBox())!.height).toBe(32);
-  if (width === 1440) {
-    expect(Math.abs(historyBox.y - listBox.y)).toBeLessThan(1);
-    expect(historyBox.x + historyBox.width).toBeLessThanOrEqual(listBox.x);
-    const centers = await actionButtons.evaluateAll((elements) => elements.map((element) => { const box = element.getBoundingClientRect(); return box.top + box.height / 2; }));
-    expect(Math.max(...centers) - Math.min(...centers)).toBeLessThan(2);
-  }
+  expect((await page.locator(".job-row-meta .consulting-entry-button").boundingBox())!.height).toBe(44);
+  await openRowMenu(page.locator(".job-row").first());
+  await expect(page.getByRole("button", { name: "Offene Leistungen abrechnen", exact: true })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("service-list-actions.png") });
   const jobsBefore = await page.evaluate(() => localStorage.getItem("kolaretorp-jobs"));
   const queueBefore = await page.evaluate(() => localStorage.getItem("workcore-sync-mutations-v1"));

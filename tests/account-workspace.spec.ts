@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 
 for (const width of [320, 390, 820, 1440]) {
   test(`Konten per Zeile ohne Popup bearbeiten und verwalten ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/");
     await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByTestId("nav-masterData").click();
+    await openSection(page, "masterData");
     const tabs = page.getByRole("navigation", { name: "Stammdaten", exact: true });
     await tabs.getByRole("button", { name: "Buchhaltung", exact: true }).click();
     const list = page.locator(".chart-of-accounts-list:not(.account-archive-list)");
@@ -46,7 +47,7 @@ for (const width of [320, 390, 820, 1440]) {
     await expect(list.getByRole("button", { name: "Konto 3991 öffnen", exact: true })).toBeVisible();
     await page.reload();
     await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByTestId("nav-masterData").click();
+    await openSection(page, "masterData");
     await tabs.getByRole("button", { name: "Buchhaltung", exact: true }).click();
     await expect(list).toContainText("3991 · Montage und Service");
     await page.getByRole("button", { name: "Konto 3991 archivieren", exact: true }).click();

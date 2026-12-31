@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openSection } from './helpers/navigation';
 import { mergeVisibleBlockOrder, validateBlockLayout, type BlockLayouts } from '../lib/blockLayouts';
 import { dragByHold, keyboardReorder } from './helpers/personal-layout';
 
@@ -73,7 +74,7 @@ for (const width of [1440, 820, 390]) test(`Bereiche per Halten umordnen, getren
 for (const width of [1440, 390]) test(`Formulare behalten Eingaben beim Verschieben ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 1180 });
   const state = await setup(page);
-  await page.getByTestId('nav-jobs').click();
+  await openSection(page, 'jobs');
   await page.getByRole('button', { name: 'Neuer Auftrag', exact: true }).click();
   const group = page.locator('[data-layout-scope="job.form"]');
   const title = group.getByLabel('Titel', { exact: true });

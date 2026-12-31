@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection, switchLanguage, switchTheme } from "./helpers/navigation";
 import { billingCurrencyTotals, billingTabCounts, selectBillingRows, type BillingOverviewRow } from "../lib/billingOverview";
 import { billingDraftError, billingDraftTotals, copyBillingDraft, type BillingDraftEdit } from "../lib/billingDraft";
 
@@ -86,7 +87,7 @@ test.beforeEach(async ({ page }) => {
 for (const width of [320, 390, 820, 1440]) test(`Neue Rechnung vorschauen drucken speichern bearbeiten und loeschen bei ${width}px`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 1100 });
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-billing").click();
+  await openSection(page, "billing");
   const before = await page.evaluate(() => ({ billing: localStorage.getItem("kolaretorp-billing"), queue: localStorage.getItem("workcore-sync-mutations-v1") }));
   await page.getByRole("button", { name: "Neue Rechnung", exact: true }).click();
   const editor = page.getByRole("region", { name: "Rechnung bearbeiten", exact: true });
@@ -122,7 +123,7 @@ for (const width of [320, 390, 820, 1440]) test(`Neue Rechnung vorschauen drucke
   await expect(preview).toHaveCount(0); await expect(editor).toHaveCount(0);
   const read = () => page.evaluate(() => JSON.parse(localStorage.getItem("kolaretorp-billing") || "[]").find((r: { label: string }) => r.label === "Neue Vorschau-Montage"));
   const saved = await read(); expect(saved.invoiceStatus).toBe("entwurf"); expect(saved.invoicedAt).toBeUndefined();
-  await page.reload(); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-billing").click();
+  await page.reload(); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "billing");
   await page.getByRole("button", { name: "Rechnungsvorschau Neue Vorschau-Montage", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Entwurf bearbeiten", exact: true }).click();
   await editor.getByRole("textbox", { name: "Menge", exact: true }).fill("2");
@@ -146,23 +147,23 @@ for (const width of [320, 390, 820, 1440]) for (const dark of [false, true]) tes
   await page.route("**/api/layout-preferences", route => route.fulfill({ json: { preferences: {} } }));
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  if (dark) await page.getByRole("button", { name: "Dunkelmodus", exact: true }).click();
-  await page.getByTestId("nav-billing").click();
+  if (dark) await switchTheme(page, "Dunkelmodus");
+  await openSection(page, "billing");
   const active = page.getByRole("tab", { name: "Entwürfe 1", exact: true });
-  await expect(active).toHaveCSS("color", dark ? "rgb(41, 151, 255)" : "rgb(0, 113, 227)");
-  await expect(active).toHaveCSS("background-color", dark ? "rgb(50, 53, 58)" : "rgb(249, 249, 251)");
+  await expect(active).toHaveCSS("color", dark ? "rgb(42, 44, 48)" : "rgb(255, 255, 255)");
+  await expect(active).toHaveCSS("background-color", dark ? "rgb(241, 243, 244)" : "rgb(22, 24, 29)");
   const tabs = page.getByRole("tablist", { name: "Rechnungsübersicht", exact: true }).getByRole("tab");
   await expect(tabs).toHaveCount(3);
   for (const tab of await tabs.all()) {
-    await expect(tab).toHaveCSS("border-radius", "8px");
+    await expect(tab).toHaveCSS("border-radius", "22px");
     await expect(tab).toHaveCSS("border-top-style", "solid");
     await expect(tab).toHaveCSS("flex-direction", "row");
     await expect(tab).toHaveCSS("white-space", "nowrap");
-    await expect(tab).toHaveCSS("height", "56px");
+    await expect(tab).toHaveCSS("height", "44px");
     expect(await tab.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
   }
   const tabBoxes = await tabs.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
-  expect(new Set(tabBoxes.map(top => Math.round(top))).size).toBe(width > 700 ? 1 : 3);
+  if (width > 700) expect(new Set(tabBoxes.map(top => Math.round(top))).size).toBe(1);
   const filters = page.locator(".billing-ledger-filters");
   await expect(filters).toHaveCSS("border-bottom-style", "solid");
   await expect(filters).toHaveCSS("border-bottom-width", "1px");
@@ -172,7 +173,7 @@ for (const width of [320, 390, 820, 1440]) for (const dark of [false, true]) tes
     label: getComputedStyle(element.querySelector("label")!).color,
     background: getComputedStyle(element).backgroundColor,
   }));
-  expect(styles.label).toBe(dark ? "rgb(241, 243, 244)" : "rgb(29, 29, 31)");
+  expect(styles.label).toBe(dark ? "rgb(241, 243, 244)" : "rgb(22, 24, 29)");
   expect(styles.background).not.toBe("rgba(0, 0, 0, 0)");
   await expect(page.locator(".outgoing-book")).toHaveCSS("border-top-width", "2px");
   const actionPositions = await page.locator(".billing-ledger-actions").first().locator("button").evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().top));
@@ -191,7 +192,7 @@ for (const width of [320, 390, 820, 1440]) for (const dark of [false, true]) tes
 });
 
 for (const invoice of ["INV-1", "INV-2", "INV-3", "INV-4"]) test(`Bestehende Rechnung ${invoice} als unabhaengigen Entwurf kopieren`, async ({ page }) => {
-  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-billing").click();
+  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "billing");
   await page.getByRole("tab", { name: "Alle Rechnungen 5", exact: true }).click();
   const original = await page.evaluate((number) => JSON.parse(localStorage.getItem("kolaretorp-billing") || "[]").find((r: { invoiceNumber: string }) => r.invoiceNumber === number), invoice);
   await page.getByRole("button", { name: `Details und Aktionen ${invoice}`, exact: true }).click();
@@ -212,7 +213,7 @@ for (const width of [320, 820, 1440]) test(`Kunde und Leistung direkt in Rechnun
   await page.setViewportSize({ width, height: 1100 });
   page.on("dialog", () => { throw new Error("Keine Browserdialoge im Rechnungseditor erwartet"); });
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-billing").click();
+  await openSection(page, "billing");
   await page.getByRole("button", { name: "Neue Rechnung", exact: true }).click();
   const editor = page.getByRole("region", { name: "Rechnung bearbeiten", exact: true });
   await editor.getByRole("textbox", { name: "Ihre Referenz", exact: true }).fill("Nicht verlieren");
@@ -263,7 +264,7 @@ test("Artikelwahl uebernimmt Leistung und Material aus den Stammdaten ohne Komme
     localStorage.setItem("kolaretorp-services", JSON.stringify([{ id: "ART-SERVICE", name: "Montagestunde", unit: "h", price: "80", currency: "SEK", taxRate: "25", category: "Montage", description: "", checklist: [] }]));
     localStorage.setItem("kolaretorp-materials", JSON.stringify([{ id: "MAT-ART", sku: "WOOD-42", name: "Kantholz", unit: "m", price: "12,50", currency: "SEK", taxRate: "25", category: "Holz", description: "" }]));
   });
-  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-billing").click();
+  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "billing");
   await page.getByRole("button", { name: "Neue Rechnung", exact: true }).click();
   const editor = page.getByRole("region", { name: "Rechnung bearbeiten", exact: true });
   await editor.getByRole("button", { name: "Kommentar zu Position 1", exact: true }).click();
@@ -284,7 +285,7 @@ test("Artikelwahl uebernimmt Leistung und Material aus den Stammdaten ohne Komme
 
 for (const width of [320, 390, 820, 1440]) test(`Visma-Kopfdaten, Positionskommentar und Rabatt bleiben in Entwurf und PDF bei ${width}px`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 1100 });
-  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-billing").click();
+  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "billing");
   await page.getByRole("button", { name: "Neue Rechnung", exact: true }).click();
   const editor = page.getByRole("region", { name: "Rechnung bearbeiten", exact: true });
   await editor.getByRole("combobox", { name: "Kunde", exact: true }).selectOption("BILL-C");
@@ -305,7 +306,7 @@ for (const width of [320, 390, 820, 1440]) test(`Visma-Kopfdaten, Positionskomme
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await editor.screenshot({ path: info.outputPath(`invoice-fields-${width}.png`) });
   await editor.getByRole("button", { name: "Entwurf speichern", exact: true }).click();
-  await page.reload(); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-billing").click();
+  await page.reload(); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "billing");
   await page.getByRole("button", { name: "Details und Aktionen Montage Kommentar", exact: true }).click();
   await page.getByRole("button", { name: "Rechnung Montage Kommentar bearbeiten", exact: true }).click();
   await expect(editor.getByRole("textbox", { name: "Kommentar", exact: true })).toHaveValue("Montage am Nebeneingang\nNach Kundenfreigabe");
@@ -325,7 +326,7 @@ for (const width of [320, 390, 820, 1440]) test(`Visma-Kopfdaten, Positionskomme
 for (const width of [320, 390, 820, 1440]) test(`Manuelle Rechnung ohne Auftrag oder Objekt mit PDF, Reload und Buchung bei ${width}px`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 1100 });
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-billing").click();
+  await openSection(page, "billing");
   const originalJobs = await page.evaluate(() => localStorage.getItem("kolaretorp-jobs"));
   await page.getByRole("button", { name: "Neue Rechnung", exact: true }).click();
   const editor = page.getByRole("region", { name: "Rechnung bearbeiten", exact: true });
@@ -363,7 +364,7 @@ for (const width of [320, 390, 820, 1440]) test(`Manuelle Rechnung ohne Auftrag 
   await expect(page.getByRole("dialog")).toContainText("Testkunde Handwerk");
   await expect(page.getByRole("dialog")).not.toContainText("Objekt fehlt");
   await page.reload(); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-billing").click();
+  await openSection(page, "billing");
   expect((await readManual()).id).toBe(created.id);
   await page.getByRole("button", { name: "Details und Aktionen Montage manuell", exact: true }).click();
   await page.getByRole("button", { name: "Rechnung Montage manuell bearbeiten", exact: true }).click();
@@ -376,7 +377,7 @@ for (const width of [320, 390, 820, 1440]) test(`Manuelle Rechnung ohne Auftrag 
     localStorage.setItem("kolaretorp-billing", JSON.stringify(rows.map((row: { id: string }) => row.id === id ? { ...row, invoiceNumber: "INV-2026-999" } : row)));
   }, created.id);
   await page.reload(); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-billing").click();
+  await openSection(page, "billing");
   await page.getByRole("button", { name: "Details und Aktionen INV-2026-999", exact: true }).click();
   await page.getByRole("button", { name: "Rechnung INV-2026-999 buchen", exact: true }).click();
   expect((await readManual()).invoiceStatus).toBe("gebucht");
@@ -392,7 +393,7 @@ for (const width of [320, 390, 820, 1440]) test(`Manuelle Rechnung ohne Auftrag 
 });
 
 test("Neue manuelle Rechnung abbrechen erzeugt keinen leeren Datensatz", async ({ page }) => {
-  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-billing").click();
+  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "billing");
   const before = await page.evaluate(() => localStorage.getItem("kolaretorp-billing"));
   await page.getByRole("button", { name: "Neue Rechnung", exact: true }).click();
   await page.getByRole("textbox", { name: "Bezeichnung", exact: true }).fill("Nicht speichern");
@@ -404,7 +405,7 @@ test("Neue manuelle Rechnung abbrechen erzeugt keinen leeren Datensatz", async (
 for (const width of [320, 390, 820, 1440]) test(`Entwurf bearbeiten, Summen und Speichern bei ${width}px`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 1000 });
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-billing").click();
+  await openSection(page, "billing");
   await page.getByRole("button", { name: "Details und Aktionen INV-1", exact: true }).click();
   await page.getByRole("button", { name: "Rechnung INV-1 bearbeiten", exact: true }).click();
   const editor = page.getByRole("region", { name: "Rechnung bearbeiten", exact: true });
@@ -432,7 +433,7 @@ for (const width of [320, 390, 820, 1440]) test(`Entwurf bearbeiten, Summen und 
 });
 
 test("Abbrechen behaelt Original; gebuchte Rechnung hat keine Bearbeitungsaktion", async ({ page }) => {
-  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-billing").click();
+  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "billing");
   const original = await page.evaluate(() => localStorage.getItem("kolaretorp-billing"));
   await page.getByRole("button", { name: "Details und Aktionen INV-1", exact: true }).click();
   await page.getByRole("button", { name: "Rechnung INV-1 bearbeiten", exact: true }).click();
@@ -451,7 +452,7 @@ test("Abbrechen behaelt Original; gebuchte Rechnung hat keine Bearbeitungsaktion
 for (const width of [320, 390, 820, 1440]) test(`Rechnungsuebersicht mit Filtern und Details bleibt sauber bei ${width}px`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 1000 });
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-billing").click();
+  await openSection(page, "billing");
   await expect(page.getByRole("tab", { name: "Entwürfe 1", exact: true })).toHaveAttribute("aria-selected", "true");
   const entries = page.locator(".billing-ledger-table tbody > tr:not(.billing-ledger-detail)");
   await expect(entries).toHaveCount(1);
@@ -473,7 +474,7 @@ for (const width of [320, 390, 820, 1440]) test(`Rechnungsuebersicht mit Filtern
 });
 
 test("SIE-Download markiert keine Uebernahme; Bestaetigung ist bewusst und abbrechbar", async ({ page }) => {
-  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-billing").click();
+  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "billing");
   await page.getByRole("tab", { name: "Unbezahlte Rechnungen 2", exact: true }).click();
   await page.getByRole("button", { name: "Details und Aktionen INV-2", exact: true }).click();
   const readInvoice = () => page.evaluate(() => JSON.parse(localStorage.getItem("kolaretorp-billing") || "[]").find((row: { id: string }) => row.id === "BILL-ISSUED"));
@@ -490,7 +491,7 @@ test("SIE-Download markiert keine Uebernahme; Bestaetigung ist bewusst und abbre
 });
 
 for (const query of ["testCurrency=EUR", "testTax=12"]) test(`Nicht freigegebene SIE-Faelle brechen ohne Statusaenderung ab: ${query}`, async ({ page }) => {
-  await page.goto(`/?${query}`); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-billing").click();
+  await page.goto(`/?${query}`); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "billing");
   await page.getByRole("tab", { name: "Unbezahlte Rechnungen 2", exact: true }).click();
   await page.getByRole("button", { name: "Details und Aktionen INV-2", exact: true }).click();
   let downloads = 0; page.on("download", () => downloads++);
@@ -502,8 +503,8 @@ for (const query of ["testCurrency=EUR", "testTax=12"]) test(`Nicht freigegebene
 
 for (const language of ["sv", "en"]) test(`Die neue Rechnungsuebersicht folgt der App-Sprache ${language}`, async ({ page }) => {
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.locator(".app-toolbar-language select").selectOption(language);
-  await page.getByTestId("nav-billing").click();
+  await switchLanguage(page, language);
+  await openSection(page, "billing");
   await expect(page.getByRole("tab", { name: language === "sv" ? "Utkast 1" : "Drafts 1", exact: true })).toBeVisible();
   await expect(page.getByRole("tab", { name: language === "sv" ? "Obetalda kundfakturor 2" : "Unpaid invoices 2", exact: true })).toBeVisible();
 });

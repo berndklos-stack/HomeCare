@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { defaultObjectTypeDefinitions, groupObjectsByType } from "../lib/objectTypes";
 
 test("Typgruppen sortieren Projekte und Objekte natuerlich ohne Eingaben zu veraendern", () => {
@@ -30,7 +31,7 @@ for (const width of [320, 390, 820, 1024, 1440]) test(`Uebersicht trennt Projekt
   });
   await page.reload();
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-objects").click();
+  await openSection(page, "objects");
   await page.getByRole("button", { name: /Inaktive Projekte & Objekte/ }).click();
   await page.getByRole("button", { name: /Archivierte Projekte & Objekte/ }).click();
   const groups = page.locator(".object-type-groups");
@@ -38,7 +39,7 @@ for (const width of [320, 390, 820, 1024, 1440]) test(`Uebersicht trennt Projekt
   for (let i = 0; i < 3; i++) {
     const group = groups.nth(i);
     await expect(group.locator("h3")).toHaveText(["Projekte 2", "Objekte 1"]);
-    await expect(group.locator("article strong")).toHaveText([`Projekt · Projekt A ${i}`, `Projekt · Projekt B ${i}`, `Objekt · Objekt ${i}`]);
+    await expect(group.locator("article strong")).toHaveText([`Projekt A ${i}`, `Projekt B ${i}`, `Objekt ${i}`]);
     const columns = await group.locator(".object-row-main").evaluateAll(rows => rows.map(row => Array.from(row.children).map(cell => cell.getBoundingClientRect().x)));
     for (const row of columns) for (let column = 0; column < row.length; column++) expect(Math.abs(row[column] - columns[0][column])).toBeLessThan(1);
     const bounds = await group.locator(".object-row-main > *").evaluateAll(cells => cells.map(cell => { const rect = cell.getBoundingClientRect(); return { left: rect.left, right: rect.right }; }));
@@ -46,6 +47,6 @@ for (const width of [320, 390, 820, 1024, 1440]) test(`Uebersicht trennt Projekt
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: test.info().outputPath(`object-groups-${width}.png`) });
-  await groups.first().getByRole("button", { name: /Projekt · Projekt A 0/ }).click();
+  await groups.first().getByRole("button", { name: /Projekt A 0/ }).click();
   await expect(page.getByRole("textbox", { name: "Projekt", exact: true })).toHaveValue("Projekt A 0");
 });

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -14,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 test("Neue Kundendublette zeigt drei Entscheidungen, Abbruch erhält Entwurf", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-customers").click();
+  await openSection(page, "customers");
   await page.getByRole("button", { name: "Neuer Kunde", exact: true }).click();
   await page.getByRole("textbox", { name: "Vorname", exact: true }).fill("Melanie");
   await page.getByRole("textbox", { name: "Nachname", exact: true }).fill("Example");
@@ -36,7 +37,7 @@ test("Merge benötigt Servervorschau und explizite Bestätigung", async ({ page 
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-customers").click();
+  await openSection(page, "customers");
   await page.getByRole("button", { name: "Kundendubletten prüfen" }).click();
   const dialog = page.getByRole("dialog", { name: "Kundendubletten prüfen" });
   await dialog.getByLabel("Kunde, der archiviert wird").selectOption("INT-ONE");

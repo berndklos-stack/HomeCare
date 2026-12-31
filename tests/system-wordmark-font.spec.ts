@@ -14,7 +14,7 @@ test("Wortmarke verwendet Systemschrift ohne Syne-Abhaengigkeit", async ({ page 
   });
   await page.goto("/");
   await expect(page.locator("main")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
-  const wordmark = page.locator(".topbar h1.brand-wordmark");
+  const wordmark = page.locator(".sidebar h1.brand-wordmark");
   await expect(wordmark).toBeVisible();
   await expect(wordmark).toHaveCSS("font-weight", "800");
   expect(await wordmark.evaluate((element) => getComputedStyle(element).fontFamily)).toContain("system-ui");

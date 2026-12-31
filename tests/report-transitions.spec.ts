@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { createSyncMutation, enqueueSyncMutation, markMutationSyncing, type SyncMutation } from "../lib/syncQueue";
 
 test.use({ isMobile: true, hasTouch: true });
@@ -126,7 +127,7 @@ for (const mode of ["overview", "field"] as const) test(`fünf Berichte ohne Fot
     });
     await page.reload();
     await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByTestId("nav-field").click();
+    await openSection(page, "field");
   } else await page.getByRole("button", { name: /^5 Berichte$/ }).click();
   const snapshots: Array<Record<string, number>> = [];
   const timerSnapshots: unknown[] = [];
@@ -138,7 +139,7 @@ for (const mode of ["overview", "field"] as const) test(`fünf Berichte ohne Fot
   await sample();
   for (let index = 0; index < 5; index++) {
     if (mode === "field") {
-      await page.getByTestId("nav-field").click();
+      await openSection(page, "field");
       if (!await page.getByRole("button", { name: new RegExp(`Wechselbericht ${index}`) }).first().isVisible()) {
         await page.getByRole("button", { name: /^Abgeschlossene Berichte/ }).click();
       }
@@ -179,7 +180,7 @@ for (const mode of ["overview", "field"] as const) test(`fünf Berichte ohne Fot
   expect(snapshots.at(-1)!.listeners).toBeLessThanOrEqual(snapshots[1].listeners);
   expect(snapshots.at(-1)!.appTimers).toBeLessThanOrEqual(snapshots[1].appTimers + 1);
   if (mode === "field") {
-    await page.getByTestId("nav-field").click();
+    await openSection(page, "field");
     if (!await page.getByRole("button", { name: /Wechselbericht 0/ }).first().isVisible()) {
       await page.getByRole("button", { name: /^Abgeschlossene Berichte/ }).click();
     }
@@ -187,7 +188,7 @@ for (const mode of ["overview", "field"] as const) test(`fünf Berichte ohne Fot
     await page.getByRole("textbox", { name: "Einsatznotiz", exact: true }).fill("Noch nicht abgeschlossener Entwurf");
     await page.reload();
     await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByTestId("nav-field").click();
+    await openSection(page, "field");
     await page.getByRole("button", { name: /^Abgeschlossene Berichte/ }).click();
     await page.getByRole("button", { name: /Wechselbericht 0/ }).first().click();
     await expect(page.getByRole("textbox", { name: "Einsatznotiz", exact: true })).toHaveValue("Noch nicht abgeschlossener Entwurf");

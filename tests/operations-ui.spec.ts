@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { jsPDF } from "jspdf";
 
 for (const mobile of [false, true]) {
@@ -49,7 +50,7 @@ for (const mobile of [false, true]) test(`Scanablaeufe und Folgeschritte ohne Po
   await mock(page);
   await page.route("**/api/picking-orders**", (route) => route.fulfill({ json: { rows: [], count: 0 } }));
   await page.goto("/"); await ready(page);
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await page.getByRole("tab", { name: "Scanabläufe", exact: true }).click();
   const chooser = page.getByRole("region", { name: "Scanabläufe", exact: true });
   for (const flow of ["Wareneingang scannen", "Kommissionierung", "Warenausgang & Abholung", "Umlagerung scannen"]) {
@@ -81,35 +82,35 @@ for (const mobile of [false, true]) test(`Einheitliche Anlagebuttons und Auswahl
       const css = getComputedStyle(element), box = element.getBoundingClientRect();
       return { background: css.backgroundColor, color: css.color, border: css.borderTopColor, radius: css.borderRadius, left: box.left, right: box.right };
     });
-    expect(colors).toMatchObject({ background: "rgb(255, 255, 255)", color: "rgb(0, 113, 227)", border: "rgb(210, 210, 215)", radius: "8px" });
+    expect(colors).toMatchObject({ background: "rgb(0, 113, 227)", color: "rgb(255, 255, 255)", border: "rgb(0, 113, 227)", radius: "8px" });
     expect(colors.left).toBeGreaterThanOrEqual(0); expect(colors.right).toBeLessThanOrEqual(mobile ? 390 : 1440);
   }
-  for (const [section, label] of [["Projekte & Objekte", "Neues Projekt / Objekt"], ["Kunden", "Neuer Kunde"], ["Aufträge", "Neuer Auftrag"]]) {
-    await page.getByRole("button", { name: section, exact: true }).click(); await checkCreate(label);
+  for (const [section, label] of [["objects", "Neues Projekt / Objekt"], ["customers", "Neuer Kunde"], ["jobs", "Neuer Auftrag"]]) {
+    await openSection(page, section); await checkCreate(label);
   }
-  await page.getByRole("button", { name: "Stammdaten", exact: true }).click();
+  await openSection(page, "masterData");
   for (const [section, label] of [["Personal", "Neues Personal anlegen"], ["Ressourcen", "Neue Ressource anlegen"], ["Leistungen", "Neue Leistung anlegen"]]) {
     await page.getByRole("button", { name: section, exact: true }).click(); await checkCreate(label);
   }
   await checkCreate("Neues Paket anlegen");
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   const tabs = page.getByRole("tablist", { name: "Lager & Material", exact: true });
-  await expect(tabs.getByRole("tab", { name: "Buchungen", exact: true })).toHaveCSS("color", "rgb(110, 110, 115)");
-  await expect(tabs.getByRole("tab", { name: "Bestandsübersicht", exact: true })).toHaveCSS("background-color", "rgb(0, 113, 227)");
+  await expect(tabs.getByRole("tab", { name: "Buchungen", exact: true })).toHaveCSS("color", "rgb(90, 96, 112)");
+  await expect(tabs.getByRole("tab", { name: "Bestandsübersicht", exact: true })).toHaveCSS("background-color", "rgb(22, 24, 29)");
   await expect(tabs.getByRole("tab", { name: "Bestandsübersicht", exact: true })).toHaveCSS("color", "rgb(255, 255, 255)");
   await tabs.getByRole("tab", { name: "Stammdaten", exact: true }).click(); await checkCreate("Neues Material anlegen");
   await page.getByRole("tab", { name: "Standorte", exact: true }).click(); await checkCreate("Neuer Lagerort");
   await page.screenshot({ path: test.info().outputPath(`create-buttons-${mobile}.png`), fullPage: true });
   await page.getByRole("button", { name: "Lieferanten & Einkauf", exact: true }).click(); await checkCreate("Neu");
-  await page.getByRole("button", { name: "Aufträge", exact: true }).click();
+  await openSection(page, "jobs");
   const status = page.locator(".status-filter-bar button.active").first();
-  await expect(status).toHaveCSS("background-color", "rgb(0, 113, 227)");
+  await expect(status).toHaveCSS("background-color", "rgb(22, 24, 29)");
   await expect(status).toHaveCSS("color", "rgb(255, 255, 255)");
 });
 for (const mobile of [false, true]) test(`Abrechnungsuebernahme im einheitlichen Rahmenstil ${mobile ? "mobil" : "desktop"}`, async ({ page }) => {
   await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 1000 });
   await mock(page); await page.goto("/"); await ready(page);
-  await page.getByRole("button", { name: "Abrechnung", exact: true }).click();
+  await openSection(page, "billing");
   const button = page.getByRole("button", { name: "Erledigte Aufträge übernehmen", exact: true });
   await expect(button).toBeVisible();
   await expect(button.locator("svg")).toHaveCount(1);
@@ -156,12 +157,12 @@ async function mock(page: Page) {
   await page.route("**/api/sync-mutations", (route) => route.fulfill({ status: 503, json: { error: "OFFLINE_TEST" } }));
 }
 async function purchasing(page: Page) {
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await page.getByRole("button", { name: "Lieferanten & Einkauf", exact: true }).click();
   await expect(page.getByText("Test Supplier", { exact: true })).toBeVisible();
 }
 async function openMaintenance(page: Page) {
-  await page.getByRole("button", { name: "Stammdaten", exact: true }).click();
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Ressourcen", exact: true }).click();
   await page.getByRole("button", { name: "Zuweisungen, Ausstattung & Wartung", exact: true }).click();
   await page.getByRole("button", { name: "Wartung & Prüfungen", exact: true }).click();
@@ -236,7 +237,7 @@ for (const mobile of [false, true]) {
 
 test("Lageraktionen stehen oben und Materialfilter ist leerbar", async ({ page }) => {
   await mock(page); await page.goto("/"); await ready(page);
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   const filter = page.getByLabel("Bezeichnung", { exact: true });
   await expect(filter).toBeVisible();
   const original = await filter.inputValue();
@@ -253,7 +254,7 @@ test("Lageraktionen stehen oben und Materialfilter ist leerbar", async ({ page }
 
 test("Materialbuchung hat Quelle, Ziel und separate idempotente Queue-Aktion", async ({ page }) => {
   await mock(page); await page.goto("/"); await ready(page);
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await page.getByRole("button", { name: "Allgemeine Lagerbuchung", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Bezeichnung", { exact: true }).selectOption({ index: 1 });
@@ -290,7 +291,7 @@ test("Bestellung absenden verwendet die aktuelle Revision und sperrt doppelte Ak
     const rect = button.getBoundingClientRect();
     return { width: rect.width, height: rect.height, top: rect.top, title: button.getAttribute("title") };
   }));
-  for (const button of actionBoxes) { expect(button.width).toBe(40); expect(button.height).toBe(40); expect(button.title).toBeTruthy(); }
+  for (const button of actionBoxes) { expect(button.width).toBe(44); expect(button.height).toBe(44); expect(button.title).toBeTruthy(); }
   expect(new Set(actionBoxes.map((button) => button.top)).size).toBe(1);
   await page.screenshot({ path: `test-results/order-compact-actions-${test.info().project.name}.png` });
   await page.getByRole("button", { name: "Bestellung absenden", exact: true }).click();
@@ -494,7 +495,7 @@ test("Materialbeschaffung lädt bevorzugte Lieferanten auch ohne Wechsel zum Ein
   });
   await page.route("**/api/operations?entity=material_details**", (route) => route.fulfill({ json: { rows: [{ id: "MAT-TEST", revision: 2, preferred_supplier_id: null }], count: 1 } }));
   await page.goto("/"); await ready(page);
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await page.getByRole("tab", { name: "Stammdaten", exact: true }).click();
   await page.getByRole("tab", { name: "Material", exact: true }).click();
   await page.getByRole("button", { name: "Material Testmaterial bearbeiten", exact: true }).click();

@@ -1,10 +1,11 @@
 export const appVersion = {
-  version: "1.428.36",
-  releaseDate: "2026-12-30",
+  version: "1.429.0",
+  releaseDate: "2026-12-31",
   label: "WorkCore",
 };
 
 export const versionHistory = [
+  { version: "1.429.0", date: "2026-12-31", changes: ["Menue in sechs Gruppen gliedern; alle Bereiche und die persoenliche Reihenfolge bleiben erhalten", "Mobil vor Ort auf dem Handy von jeder Seite mit einem Tipp ueber die feste Leiste unten oeffnen", "Dashboard, Auftraege und Einsatzplanung uebersichtlicher gliedern; Logo, Schriften, Knoepfe und Farben auf allen Seiten vereinheitlichen"] },
   { version: "1.428.36", date: "2026-12-30", changes: ["Kundendubletten-Aktion dezent und ohne Ueberlagerung unter der Kundensuche platzieren", "Layout-Regressionstests fuer schmale und breite Ansichten ergaenzt; keine Datenbankaenderung"] },
   { version: "1.428.35", date: "2026-12-30", changes: ["Kundennummern mandantengebunden und transaktionssicher auf dem Server vergeben", "Kundendubletten vor der Anlage erkennen und bewusste Freigabe ermoeglichen", "Kunden kontrolliert zusammenfuehren oder bei verschiedenen Kunden eine neue Nummer vergeben; bestehende Beziehungen und geschuetzte Rechnungen erhalten"] },
   { version: "1.428.34", date: "2026-11-16", changes: ["Sammeldownloads mit drei parallelen Abrufen und sichtbarem Fortschritt beschleunigen", "Gemeinsames Groessenlimit, Abbruch und Zeitlimit je Datei erhalten unvollstaendige ZIP-Dateien nicht als Ergebnis", "Portal-Kopfzeile bei langen Dateilisten ausreichend Platz geben, damit Downloadbuttons erreichbar bleiben"] },

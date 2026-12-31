@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -21,7 +22,7 @@ test.beforeEach(async ({ page }) => {
 for (const width of [320, 390, 820, 1024, 1440]) test(`Kundenspalten und Kommunikationsvorschau bleiben buendig bei ${width}px`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 1000 });
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-customers").click();
+  await openSection(page, "customers");
   const rows = page.locator(".customer-table-list > article");
   await expect(rows).toHaveCount(3);
   const review = page.getByRole("button", { name: "Kundendubletten prüfen", exact: true });
@@ -42,7 +43,7 @@ for (const width of [320, 390, 820, 1024, 1440]) test(`Kundenspalten und Kommuni
   await reviewDialog.getByRole("button", { name: "Schließen", exact: true }).click();
   await expect(reviewDialog).toBeHidden();
   const positions = await rows.evaluateAll(rows => rows.map(row => {
-    const selectors = [".customer-row-main > div", ".customer-row-main > span:nth-child(2)", ".customer-row-main > span:nth-child(3)", ".row-actions > mark", ".row-actions > button", ".customer-communication-summary > span"];
+    const selectors = [".customer-row-main > div", ".customer-row-main > span:nth-child(2)", ".customer-row-main > span:nth-child(3)", ".row-actions > mark", ".row-actions > button", ".customer-communication-summary > button"];
     return selectors.map(selector => row.querySelector(selector)!.getBoundingClientRect().x);
   }));
   for (const row of positions) for (let column = 0; column < row.length; column++) expect(Math.abs(row[column] - positions[0][column])).toBeLessThan(1);

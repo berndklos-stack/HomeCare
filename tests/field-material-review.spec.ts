@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { reviewedStockMaterials } from "../lib/fieldMaterialReview";
 import { billableJobMaterials } from "../lib/jobStock";
 
@@ -26,7 +27,7 @@ async function open(page: Page, finish = true) {
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-field").click();
+  await openSection(page, "field");
   await page.getByRole("button", { name: /Material-Abschlusstest/ }).first().click();
   await expect(page.getByRole("region", { name: "Material auf dem Fahrzeug", exact: true })).toBeVisible();
   if (!finish) return;

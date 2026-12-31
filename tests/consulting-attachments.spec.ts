@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { consultingAttachmentAllowed } from "../lib/consultingAttachments";
 import { prepareJobMutations, overlayPendingJobOperations } from "../lib/jobOperationsSync";
 import { createSyncMutation } from "../lib/syncQueue";
@@ -34,7 +35,7 @@ for (const width of [390, 820, 1440]) test(`Bilder und Dokumente zur Leistungsbu
   });
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aX1sAAAAASUVORK5CYII=", "base64");
   await page.route("**/api/private-media?**", route => route.request().url().includes("Foto.png") ? route.fulfill({ contentType: "image/png", body: png }) : route.fulfill({ contentType: "application/pdf", body: "%PDF-1.4 test" }));
-  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-jobs").click();
+  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "jobs");
   await page.getByRole("button", { name: "Leistung erfassen", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Leistung erfassen", exact: true });
   await dialog.getByLabel("Startzeit", { exact: true }).fill("10:00"); await dialog.getByLabel("Endzeit", { exact: true }).fill("11:00"); await dialog.getByLabel("Tätigkeit", { exact: true }).fill("Wartung mit Dokumenten");
@@ -51,7 +52,7 @@ for (const width of [390, 820, 1440]) test(`Bilder und Dokumente zur Leistungsbu
   await expect(dialog.getByRole("link", { name: /Plan.pdf/ })).toBeVisible();
   await dialog.screenshot({ path: info.outputPath(`attachments-${width}.png`) });
   await dialog.getByRole("button", { name: "Leistung speichern", exact: true }).click();
-  await page.reload(); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-jobs").click();
+  await page.reload(); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "jobs");
   await page.getByRole("button", { name: "Leistungsnachweise (1)", exact: true }).click();
   const link = page.locator(".consulting-entry-history").getByRole("link", { name: /Plan.pdf/ });
   await expect(link).toHaveAttribute("href", /^blob:/);

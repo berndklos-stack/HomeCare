@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection, switchLanguage } from "./helpers/navigation";
 import { resolveAppBranding } from "../lib/branding";
 import { defaultObjectTypeDefinitions, normalizeObjectTypeDefinitions } from "../lib/objectTypes";
 
@@ -219,14 +220,14 @@ test("Branding und Objekttyp bleiben nach dem Speichern erhalten", async ({ page
   await expect(page.locator("main")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
   await expect(page.getByRole("heading", { name: "Koll" })).toBeVisible();
   await expect(page.getByText("Full koll på jobbet.", { exact: true })).toBeVisible();
-  await page.getByLabel("Sprache").selectOption("sv");
+  await switchLanguage(page, "sv");
   await expect(page.getByRole("heading", { name: "Koll" })).toBeVisible();
   await expect(page.getByText("Full koll på jobbet.", { exact: true })).toBeVisible();
-  await page.getByLabel("Språk").selectOption("de");
+  await switchLanguage(page, "de");
   await expect(page.getByRole("heading", { name: "Koll" })).toBeVisible();
   await expect(page.getByText("Full koll på jobbet.", { exact: true })).toBeVisible();
 
-  await page.getByTestId("nav-planning").click();
+  await openSection(page, "planning");
   const ongoingPanel = page.locator(".dispatch-ongoing-panel");
   await expect(ongoingPanel.getByText("Laufende Daueraufträge", { exact: true })).toBeVisible();
   const consultingPlanningCard = ongoingPanel.locator(".dispatch-ongoing-card").filter({ hasText: "Auswahlabrechnung Test" });
@@ -234,7 +235,7 @@ test("Branding und Objekttyp bleiben nach dem Speichern erhalten", async ({ page
   await expect(consultingPlanningCard).toContainText("3,50 h");
   await expect(page.locator(".dispatch-overdue").getByText("Auswahlabrechnung Test", { exact: true })).toHaveCount(0);
 
-  await page.getByTestId("nav-jobs").click();
+  await openSection(page, "jobs");
   const consultingRow = page.locator(".job-row").filter({ hasText: "Auswahlabrechnung Test" });
   await expect(consultingRow).toBeVisible();
   await consultingRow.getByRole("button", { name: "Offene Leistungen abrechnen", exact: true }).click();
@@ -247,7 +248,7 @@ test("Branding und Objekttyp bleiben nach dem Speichern erhalten", async ({ page
   await billingDialog.getByRole("button", { name: "Ausgewählte Positionen abrechnen", exact: true }).click();
   await expect(consultingRow).toContainText("Offen: 2,50 h");
 
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await expect(page.getByRole("button", { name: "System / Branding", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Firma", exact: true }).click();
   await page.getByLabel("Unternehmensland (ISO)").fill("DE");
@@ -270,7 +271,7 @@ test("Branding und Objekttyp bleiben nach dem Speichern erhalten", async ({ page
   await phaseFieldRow.getByRole("textbox", { name: /Auswahlwerte/ }).fill("Planung\nAusführung\nAbnahme");
   await page.getByRole("button", { name: "Projekt-/Objekttypen speichern", exact: true }).click();
 
-  await page.getByTestId("nav-objects").click();
+  await openSection(page, "objects");
   await page.getByRole("button", { name: "Neues Projekt / Objekt", exact: true }).click();
   await expect(page.getByLabel("Kunde / Eigentümer auswählen").locator("option", { hasText: "Consulting GmbH · Consulting Kunde" })).toHaveCount(1);
   await expect(page.getByRole("combobox", { name: "Status", exact: true })).toHaveValue("");
@@ -288,7 +289,7 @@ test("Branding und Objekttyp bleiben nach dem Speichern erhalten", async ({ page
   await page.reload();
   await expect(page.locator("main")).toHaveAttribute("data-ready", "true", { timeout: 2_000 });
   await expect(page.getByRole("heading", { name: "WorkCore", exact: true })).toBeVisible();
-  await page.getByTestId("nav-objects").click();
+  await openSection(page, "objects");
   const projectRow = page.getByText("Kundenprojekt · Logistik-Hub Süddeutschland", { exact: true });
   await expect(projectRow).toBeVisible();
   await projectRow.click();
@@ -298,7 +299,7 @@ test("Branding und Objekttyp bleiben nach dem Speichern erhalten", async ({ page
   await expect(page.getByRole("combobox", { name: "Status", exact: true })).toHaveValue("Kontrolle offen");
   await expect(page.getByRole("button", { name: "Kundenprojekt speichern", exact: true })).toBeVisible();
 
-  await page.getByTestId("nav-customers").click();
+  await openSection(page, "customers");
   await page.getByRole("button", { name: "Neuer Kunde", exact: true }).click();
   await page.getByLabel("Firma", { exact: true }).fill("Musterbau AB");
   await page.getByLabel("Vorname", { exact: true }).fill("Erika");
@@ -307,7 +308,7 @@ test("Branding und Objekttyp bleiben nach dem Speichern erhalten", async ({ page
   await expect(page.getByText("Musterbau AB", { exact: true })).toBeVisible();
   await expect(page.getByText(/Erika Muster/)).toBeVisible();
 
-  await page.getByTestId("nav-jobs").click();
+  await openSection(page, "jobs");
   const updatedConsultingRow = page.locator(".job-row").filter({ hasText: "Auswahlabrechnung Test" });
   await updatedConsultingRow.getByRole("button", { name: "Auftrag Auswahlabrechnung Test Bearbeiten", exact: true }).click();
   await expect(page.getByRole("dialog").getByRole("combobox", { name: "Kundenprojekt", exact: true })).toBeVisible();

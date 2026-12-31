@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection, openSettings } from "./helpers/navigation";
 
 const user = { id: "12345678-1234-4123-a123-123456789012", email: "demo@example.invalid", aud: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-10-25T00:00:00Z" };
 const tenantId = "00000000-0000-0000-0000-000000000001";
@@ -63,6 +64,7 @@ test("Feedback-Menue navigiert intern ohne vollstaendigen Seitenneustart", async
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
   await page.evaluate(() => { Object.assign(window, { workcoreNavigationMarker: "same-document" }); });
+  await openSettings(page);
   await page.getByRole("link", { name: "Feedback senden", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Feedback senden", exact: true })).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { workcoreNavigationMarker?: string }).workcoreNavigationMarker)).toBe("same-document");
@@ -77,6 +79,7 @@ for (const width of [390, 820, 1440]) test(`Administration und Feedback bleiben 
   await page.route("**/api/auth/context", route => { checks++; return route.fulfill({ json: context }); });
   await page.goto("/?workcore-auth-test=session");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
+  await openSettings(page);
   await expect(page.getByRole("link", { name: "Administration", exact: true })).toBeVisible();
   const before = checks;
   await page.evaluate(() => {
@@ -89,13 +92,14 @@ for (const width of [390, 820, 1440]) test(`Administration und Feedback bleiben 
   await expect(page).toHaveURL(/\/administration$/);
   await expect(page.locator(".workspace .administration-embedded").getByRole("heading", { name: "Administration", exact: true })).toBeVisible();
   await expect(page.locator(".sidebar")).toBeVisible();
+  await openSettings(page);
   await page.getByRole("link", { name: "Feedback senden", exact: true }).click();
   await expect(page.locator(".workspace .feedback-workspace").getByRole("heading", { name: "Feedback senden", exact: true })).toBeVisible();
   await expect(page.locator(".topbar")).toBeVisible();
   await page.locator(".workspace").screenshot({ path: info.outputPath(`integrated-feedback-${width}.png`) });
   await page.goBack();
   await expect(page.getByRole("heading", { name: "Administration", exact: true })).toBeVisible();
-  await page.getByTestId("nav-customers").click();
+  await openSection(page, "customers");
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { name: "Kundenübersicht", exact: true })).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { originalShell: Element }).originalShell === document.querySelector("main.app"))).toBe(true);

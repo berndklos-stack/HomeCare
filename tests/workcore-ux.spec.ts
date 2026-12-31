@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection, switchTheme, openProfileMenu } from "./helpers/navigation";
 import { formatSyncDataTime } from "../components/SyncStatus";
 import { createSyncMutation, discardConflictingMutations, retrySyncMutation } from "../lib/syncQueue";
 import { prepareSettingMutation } from "../lib/settingsSync";
@@ -22,7 +23,7 @@ test("Tagesmail behält ihre Serverrevision beim Laden und nach erneutem Speiche
   await page.goto("/");
   for (const time of ["07:00", "08:00"]) {
     await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByTestId("nav-masterData").click();
+    await openSection(page, "masterData");
     await page.locator(".master-data-tabs").getByRole("button", { name: "Tagesmail", exact: true }).click();
     await page.getByLabel("Versandzeit", { exact: true }).first().fill(time);
     await page.getByRole("button", { name: "Tagesmail-Einstellungen speichern", exact: true }).click();
@@ -54,7 +55,7 @@ test("iPhone-Erinnerungsanbindung zeigt einmaligen Zugang und lässt sich widerr
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.locator(".master-data-tabs").getByRole("button", { name: "Tagesmail", exact: true }).click();
   const shortcut = page.getByRole("link", { name: "Kurzbefehl herunterladen", exact: true });
   await expect(shortcut).toBeVisible();
@@ -77,7 +78,7 @@ for (const width of [1440, 390]) test(`Tagesmail-Einstellungen sind sauber ausge
   await page.setViewportSize({ width, height: 900 });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.locator(".master-data-tabs").getByRole("button", { name: "Tagesmail", exact: true }).click();
   const form = page.locator(".daily-mail-form");
   const checkbox = form.getByRole("checkbox", { name: "Tagesmail automatisch versenden", exact: true });
@@ -105,7 +106,7 @@ for (const width of [1440, 320]) test(`Dialogkopf-Tooltip bleibt vollständig si
   await page.setViewportSize({ width, height: 900 });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-analytics").click();
+  await openSection(page, "analytics");
   await page.getByRole("button", { name: "Alle Zeiten", exact: true }).click();
   await page.locator(".analytics-view .clickable-report-row").first().click();
   const dialog = page.getByRole("dialog");
@@ -196,7 +197,7 @@ test("Auswertung trennt gleiche Kundennamen und zählt laufende Leistungen im ge
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-analytics").click();
+  await openSection(page, "analytics");
   await page.getByLabel("Monat", { exact: true }).fill("2026-10");
   const rows = page.getByRole("heading", { name: "Zeit je Kunde", exact: true }).locator("xpath=ancestor::section[1]").locator("article");
   await expect(rows).toHaveCount(4);
@@ -238,8 +239,8 @@ for (const width of [1440, 390]) test(`Stammdaten-Reiter bleiben im Dunkelmodus 
   await page.setViewportSize({ width, height: 900 });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByRole("button", { name: "Dunkelmodus", exact: true }).click();
-  await page.getByTestId("nav-masterData").click();
+  await switchTheme(page, "Dunkelmodus");
+  await openSection(page, "masterData");
   const tabs = page.locator(".master-data-tabs");
   await expect(tabs).toBeVisible();
   const colors = await tabs.locator("button:not(.active)").evaluateAll((buttons) => buttons.map((button) => {
@@ -248,7 +249,7 @@ for (const width of [1440, 390]) test(`Stammdaten-Reiter bleiben im Dunkelmodus 
   }));
   expect(colors.length).toBeGreaterThan(0);
   for (const colorset of colors) {
-    expect(colorset).toEqual({ background: "rgb(42, 44, 48)", color: "rgb(194, 198, 204)" });
+    expect(colorset).toEqual({ background: "rgb(42, 44, 48)", color: "rgb(241, 243, 244)" });
   }
   await tabs.getByRole("button", { name: "Ressourcen", exact: true }).click();
   await expect(tabs.getByRole("button", { name: "Ressourcen", exact: true })).toHaveClass("active");
@@ -268,7 +269,7 @@ for (const width of [1440, 390]) test(`Kopfzeile bleibt bei ${width}px sichtbar`
   await page.setViewportSize({ width, height: 900 });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-jobs").click();
+  await openSection(page, "jobs");
   // Exercise a long workspace independently of the current demo record count.
   await page.locator(".workspace").evaluate((element) => {
     const spacer = document.createElement("div");
@@ -280,6 +281,7 @@ for (const width of [1440, 390]) test(`Kopfzeile bleibt bei ${width}px sichtbar`
   const header = await page.locator(".topbar").boundingBox();
   expect(header!.y).toBeGreaterThanOrEqual(0);
   expect(header!.y + header!.height).toBeLessThan(900);
+  await openProfileMenu(page);
   for (const name of ["Suchen", "Sprache", "Fahrt", "Aktualisieren", "Abmelden"]) {
     const control = name === "Suchen" ? page.getByRole("textbox", { name, exact: true }) : name === "Sprache" ? page.getByRole("combobox", { name, exact: true }) : page.getByRole("button", { name, exact: true });
     await expect(control).toBeInViewport();
@@ -488,7 +490,7 @@ for (const policy of ["never", "ask", "always"] as const) test(`Kamera und Bibli
   }, policy);
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-field").click();
+  await openSection(page, "field");
   await page.getByRole("button", { name: /Gartenpflege und Sichtprüfung/ }).first().click();
   const camera = page.locator('input[type="file"][aria-label^="Foto zu"]').first();
   const library = page.locator('input[type="file"][aria-label^="Bilder zu"]').first();
@@ -522,14 +524,14 @@ test("Fotoeinstellung bleibt nach Speichern und Reload erhalten", async ({ page 
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
   for (const value of ["ask", "always", "never"]) {
-    await page.getByTestId("nav-masterData").click();
+    await openSection(page, "masterData");
     await page.getByRole("button", { name: "Firma", exact: true }).click();
     await page.getByLabel("Auftragsfotos auf dem Gerät speichern", { exact: true }).selectOption(value);
     await page.getByRole("button", { name: "Firmenstammdaten speichern", exact: true }).click();
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("kolaretorp-company-settings") || "{}").jobPhotoDeviceSave)).toBe(value);
     await page.reload();
     await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByTestId("nav-masterData").click();
+    await openSection(page, "masterData");
     await page.getByRole("button", { name: "Firma", exact: true }).click();
     await expect(page.getByLabel("Auftragsfotos auf dem Gerät speichern", { exact: true })).toHaveValue(value);
   }

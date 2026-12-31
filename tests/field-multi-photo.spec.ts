@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 
 const pixel = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64");
 const photos = (count: number) => Array.from({ length: count }, (_, i) => ({ name: `auswahl-${i + 1}.png`, mimeType: "image/png", buffer: pixel }));
@@ -66,7 +67,7 @@ test("Vier hochauflösende Fotos werden auch bei überlappender Auswahl einzeln 
 async function openJob(page: Page) {
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
-  await page.getByTestId("nav-field").click();
+  await openSection(page, "field");
   await page.getByRole("button", { name: /Gartenpflege und Sichtprüfung/ }).first().click();
   await expect(page.locator(".service-task-list")).toBeVisible();
 }
@@ -101,7 +102,7 @@ test("Volle Offline-Queue blockiert online keine weiteren Fotos und speichert pr
   expect(ids.size).toBe(4);
   await page.reload();
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-field").click();
+  await openSection(page, "field");
   await expect(page.locator(".captured-photo-card")).toHaveCount(4);
 });
 
@@ -184,7 +185,7 @@ for (const status of ["Geplant", "In Arbeit"]) test(`Statuswahl ${status} beim S
   await confirmCompletion(page);
   const report = await page.evaluate(() => JSON.parse(localStorage.getItem("kolaretorp-reports") || "[]").find((item: { title: string }) => item.title === "Gartenpflege und Sichtprüfung"));
   await page.getByRole("button", { name: "Später", exact: true }).click();
-  await page.getByTestId("nav-field").click();
+  await openSection(page, "field");
   await page.getByRole("button", { name: /^Abgeschlossene Berichte/ }).click();
   await page.getByRole("button", { name: /Gartenpflege und Sichtprüfung.*Bericht/ }).click();
   const beforeClose = await page.evaluate(() => ({
@@ -248,7 +249,7 @@ for (const count of [1, 5]) test(`${count} Bibliotheksfotos erscheinen sofort un
   await page.reload();
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
   await expect.poll(reportPhotos).toHaveLength(count);
-  await page.getByTestId("nav-field").click();
+  await openSection(page, "field");
   await page.getByRole("button", { name: /^Abgeschlossene Berichte/ }).click();
   await page.getByRole("button", { name: /Gartenpflege und Sichtprüfung.*Bericht/ }).click();
   await expect(page.locator(".captured-photo-card img")).toHaveCount(count);
@@ -306,7 +307,7 @@ test("Offline-Bibliotheksauswahl bleibt nach Reload erhalten und lädt nach Reco
   await context.setOffline(false);
   await page.reload();
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-field").click();
+  await openSection(page, "field");
   await expect(page.locator(".captured-photo-card img")).toHaveCount(5);
   expect(ids.size).toBe(0);
   await page.evaluate(() => {

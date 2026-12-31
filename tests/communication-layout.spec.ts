@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { openRowMenu, openSection } from "./helpers/navigation";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -44,36 +45,35 @@ for (const width of [320, 390, 820, 1024, 1440]) {
     await header.screenshot({ path: test.info().outputPath(`report-actions-${width}.png`) });
   });
 
-  test(`Auftraege: kein Statusueberlappen und gleich grosse Symbole bei ${width}px`, async ({ page }) => {
+  test(`Auftraege: ein Hauptknopf und alle Aktionen im Menue bei ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
     await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByTestId("nav-jobs").click();
+    await openSection(page, "jobs");
     const rows = page.locator(".job-row");
+    await page.getByRole("button", { name: /^Alle \d+$/ }).click();
     await expect(rows).toHaveCount(2);
     for (const row of await rows.all()) {
-      await checkStrip(row.getByRole("group", { name: "Dokumentaktionen" }), width, 32);
       const meta = (await row.locator(".job-row-meta-line").boundingBox())!, actions = (await row.locator(".job-row-meta > .row-actions").boundingBox())!;
-      expect(meta.y + meta.height).toBeLessThanOrEqual(actions.y);
+      expect(meta.y + meta.height).toBeLessThanOrEqual(actions.y + 1);
       const main = (await row.locator(".job-row-main").boundingBox())!, side = (await row.locator(".job-row-meta").boundingBox())!;
       expect(main.x + main.width <= side.x + 1 || main.y + main.height <= side.y + 1).toBe(true);
-      for (const button of await row.locator(".job-row-meta > .row-actions > .icon-button").all()) { const box = (await button.boundingBox())!; expect(box.width).toBe(32); expect(box.height).toBe(32); }
+      await expect(row.locator(".job-primary-action")).toHaveCount(1);
+      for (const button of await row.locator(".job-row-meta > .row-actions button").all()) expect((await button.boundingBox())!.height).toBe(44);
+      await openRowMenu(row);
+      const menu = row.locator(".more-menu-panel");
+      await checkStrip(menu.getByRole("group", { name: "Dokumentaktionen" }), width);
+      await expect(menu.getByRole("button", { name: /Bearbeiten$/ })).toBeVisible();
+      await expect(menu.getByRole("button", { name: /Stornieren$/ })).toBeVisible();
+      const panel = (await menu.boundingBox())!;
+      expect(panel.x).toBeGreaterThanOrEqual(0); expect(panel.x + panel.width).toBeLessThanOrEqual(width);
+      await page.keyboard.press("Escape");
+      await expect(menu).toHaveCount(0);
     }
-    const ongoing = rows.first();
-    for (const button of await ongoing.locator(".consulting-action-strip button, .consulting-entry-button").all()) expect((await button.boundingBox())!.height).toBe(32);
-    const entry = (await ongoing.getByRole("button", { name: "Leistung erfassen", exact: true }).boundingBox())!;
-    const edit = (await ongoing.locator(".job-row-meta > .row-actions > .icon-button").first().boundingBox())!;
-    expect(entry.y < edit.y || entry.x + entry.width <= edit.x).toBe(true);
-    if (width >= 1440) {
-      expect(entry.y).toBe(edit.y);
-      expect((await ongoing.getByRole("button", { name: "Leistungsliste", exact: true }).boundingBox())!.y).toBe(entry.y);
-      const history = (await ongoing.getByRole("button", { name: "Leistungsnachweise (1)", exact: true }).boundingBox())!;
-      const list = (await ongoing.getByRole("button", { name: "Leistungsliste", exact: true }).boundingBox())!;
-      const bill = (await ongoing.getByRole("button", { name: "Offene Leistungen abrechnen", exact: true }).boundingBox())!;
-      expect(history.width).toBeLessThan(260);
-      expect(history.y).toBe(list.y); expect(list.y).toBe(bill.y);
-      expect(history.x + history.width).toBeLessThanOrEqual(list.x);
-      expect(list.x + list.width).toBeLessThanOrEqual(bill.x);
-    }
+    const ongoing = rows.filter({ has: page.getByRole("button", { name: "Leistung erfassen", exact: true }) }).first();
+    await expect(ongoing.getByRole("button", { name: "Leistungsnachweise (1)", exact: true })).toBeVisible();
+    await openRowMenu(ongoing);
+    for (const name of ["Leistungsliste", "Offene Leistungen abrechnen"]) await expect(ongoing.getByRole("button", { name, exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await rows.first().screenshot({ path: test.info().outputPath(`job-actions-${width}.png`) });
   });

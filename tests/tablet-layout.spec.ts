@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openSection } from './helpers/navigation';
 import { defaultResourceTypes } from '../lib/resourceTypes';
 
 for (const device of [
@@ -23,10 +24,10 @@ for (const device of [
       if (size.width <= 1180) expect((await sidebar.boundingBox())!.height).toBeLessThan(160);
     };
     await checkWorkspace(device.portrait);
-    await page.getByTestId('nav-analytics').click();
+    await openSection(page, 'analytics');
     await expect(page.locator('.analytics-period-controls')).toBeInViewport();
     await page.screenshot({ path: `test-results/tablet-analytics-${device.name.replaceAll(' ', '-')}-${test.info().project.name}.png` });
-    await page.getByTestId('nav-masterData').click();
+    await openSection(page, 'masterData');
     await page.getByRole('button', { name: 'Ressourcen', exact: true }).click();
     await page.getByRole('button', { name: 'Ressource Servicebil Kolaretorp bearbeiten', exact: true }).click();
     const dialog = page.locator('.resource-editor-workspace');

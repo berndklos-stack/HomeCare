@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { stockOverviewRows } from "../lib/stockOverview";
@@ -53,7 +54,7 @@ for (const mobile of [false, true]) test(`Gesamtbestand Export und Inventur ${mo
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   const table = page.getByRole("table", { name: "Lagerbestandsübersicht", exact: true });
   await expect(table).toContainText("Aktives Material");
   await expect(table).not.toContainText("Archiviertes Material"); await expect(table).not.toContainText("Ohne Bestand");

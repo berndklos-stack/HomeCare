@@ -45,6 +45,9 @@ import { serviceListRecipientLanguage } from "@/lib/consultingServiceList";
 import { serviceListLabels } from "@/lib/consultingServiceList";
 import { DevicePhotoSave, type DevicePhotoPolicy } from "@/components/DevicePhotoSave";
 import { TenantSwitcher } from "@/components/TenantSwitcher";
+import { MobileTabBar } from "@/components/MobileTabBar";
+import { MenuAction, MoreMenu } from "@/components/MoreMenu";
+import { ProfileMenu } from "@/components/ProfileMenu";
 import { AdministrationLinks } from "@/components/AdministrationLinks";
 import { AdministrationWorkspace } from "@/components/AdministrationWorkspace";
 import { FeedbackWorkspace } from "@/components/FeedbackWorkspace";
@@ -62,6 +65,7 @@ import {
   ArrowUp,
   Archive,
   BarChart3,
+  Building2,
   CalendarDays,
   CarFront,
   Check,
@@ -70,11 +74,13 @@ import {
   Camera,
   ClipboardList,
   Clock3,
+  Database,
   Euro,
   FileDown,
   FileOutput,
   FileText,
   Home,
+  Info,
   KeyRound,
   Languages,
   LayoutGrid,
@@ -85,6 +91,7 @@ import {
   Maximize2,
   Minus,
   Moon,
+  Package,
   Paperclip,
   Pencil,
   PlayCircle,
@@ -95,6 +102,7 @@ import {
   ScanLine,
   Search,
   Send,
+  Settings,
   Sun,
   Trash2,
   Upload,
@@ -103,7 +111,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import { type CSSProperties, type DragEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { Fragment, type CSSProperties, type DragEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { appVersion, versionHistory } from "@/lib/appVersion";
 import { prepareCompanyLogoFile } from "@/lib/companyLogoUpload";
 import { mergeCustomerConditionEdits, validCustomerServiceCondition, type CustomerServiceCondition } from "@/lib/customerServiceConditions";
@@ -1423,7 +1431,7 @@ const navLabels: Record<Language, Record<Section, string>> = {
   de: {
     billing: "Abrechnung",
     analytics: "Auswertung",
-    communication: "Kommunikation",
+    communication: "Nachrichten",
     customers: "Kunden",
     dashboard: "Dashboard",
     field: "Mobil vor Ort",
@@ -1435,12 +1443,12 @@ const navLabels: Record<Language, Record<Section, string>> = {
     planning: "Einsatzplanung",
     portal: "Kundenportal",
     reports: "Berichte",
-    tracking: "Positionen",
+    tracking: "Fahrzeuge",
   },
   sv: {
     billing: "Fakturering",
     analytics: "Analys",
-    communication: "Kommunikation",
+    communication: "Meddelanden",
     customers: "Kunder",
     dashboard: "Dashboard",
     field: "Mobilt på plats",
@@ -1452,12 +1460,12 @@ const navLabels: Record<Language, Record<Section, string>> = {
     planning: "Planering",
     portal: "Kundportal",
     reports: "Rapporter",
-    tracking: "Positioner",
+    tracking: "Fordon",
   },
   en: {
     billing: "Billing",
     analytics: "Analytics",
-    communication: "Communication",
+    communication: "Messages",
     customers: "Customers",
     dashboard: "Dashboard",
     field: "Mobile field",
@@ -1469,27 +1477,62 @@ const navLabels: Record<Language, Record<Section, string>> = {
     planning: "Planning",
     portal: "Customer portal",
     reports: "Reports",
-    tracking: "Positions",
+    tracking: "Vehicles",
   },
 };
 
-const navItems: Array<{ id: Section; icon: typeof Home }> = [
-  { id: "dashboard", icon: Home },
-  { id: "objects", icon: Home },
-  { id: "customers", icon: UsersRound },
-  { id: "jobs", icon: ClipboardList },
-  { id: "planning", icon: CalendarDays },
-  { id: "field", icon: Wrench },
-  { id: "tracking", icon: MapPin },
-  { id: "communication", icon: Mail },
-  { id: "billing", icon: Euro },
-  { id: "analytics", icon: BarChart3 },
-  { id: "inventory", icon: ClipboardList },
-  { id: "portal", icon: KeyRound },
-  { id: "masterData", icon: KeyRound },
+type NavGroupId = "dashboard" | "daily" | "customers" | "billing" | "analytics" | "settings";
+
+const navGroupLabels: Record<Language, Record<NavGroupId, string>> = {
+  de: { dashboard: "Dashboard", daily: "Tagesgeschäft", customers: "Kunden & Objekte", billing: "Abrechnung & Lager", analytics: "Auswertung", settings: "Einstellungen" },
+  sv: { dashboard: "Dashboard", daily: "Dagligt arbete", customers: "Kunder & objekt", billing: "Fakturering & lager", analytics: "Analys", settings: "Inställningar" },
+  en: { dashboard: "Dashboard", daily: "Daily work", customers: "Customers & objects", billing: "Billing & inventory", analytics: "Analytics", settings: "Settings" },
+};
+
+const mobileTabLabels: Record<Language, { dashboard: string; jobs: string; field: string; customers: string; more: string; bar: string; profile: string }> = {
+  de: { dashboard: "Heute", jobs: "Einsätze", field: "Vor Ort", customers: "Kunden", more: "Mehr", bar: "Schnellnavigation", profile: "Profil und Einstellungen" },
+  sv: { dashboard: "Idag", jobs: "Uppdrag", field: "På plats", customers: "Kunder", more: "Mer", bar: "Snabbnavigering", profile: "Profil och inställningar" },
+  en: { dashboard: "Today", jobs: "Jobs", field: "On site", customers: "Customers", more: "More", bar: "Quick navigation", profile: "Profile and settings" },
+};
+
+const navGroups: Array<{ id: NavGroupId; icon: typeof Home; items: Array<{ id: Section; icon: typeof Home }> }> = [
+  { id: "dashboard", icon: Home, items: [{ id: "dashboard", icon: Home }] },
+  { id: "daily", icon: CalendarDays, items: [
+    { id: "jobs", icon: ClipboardList },
+    { id: "planning", icon: CalendarDays },
+    { id: "field", icon: Wrench },
+    { id: "tracking", icon: CarFront },
+  ] },
+  { id: "customers", icon: UsersRound, items: [
+    { id: "customers", icon: UsersRound },
+    { id: "objects", icon: Building2 },
+    { id: "communication", icon: Mail },
+  ] },
+  { id: "billing", icon: Euro, items: [
+    { id: "billing", icon: Euro },
+    { id: "inventory", icon: Package },
+  ] },
+  { id: "analytics", icon: BarChart3, items: [{ id: "analytics", icon: BarChart3 }] },
+  { id: "settings", icon: Settings, items: [
+    { id: "masterData", icon: Database },
+    { id: "portal", icon: KeyRound },
+  ] },
 ];
 
 const swedishUiText: Record<string, string> = {
+  "Aktiv": "Aktiva",
+  "Offerten": "Offerter",
+  "Erledigt": "Klara",
+  "Alle Status": "Alla statusar",
+  "Weitere Status": "Fler statusar",
+  "Weitere Aktionen": "Fler åtgärder",
+  "Nächste 7 Tage": "Kommande 7 dagar",
+  "Später": "Senare",
+  "Heute sind keine Einsätze geplant.": "Inga uppdrag är planerade idag.",
+  "weitere Termine": "fler tillfällen",
+  "Starten": "Starta",
+  "Bestätigen": "Bekräfta",
+  "Abrechnen": "Fakturera",
   "Abbrechen": "Avbryt",
   "Abgeschlossene Berichte": "Avslutade rapporter",
   "Abrechnung": "Fakturering",
@@ -1847,6 +1890,19 @@ const swedishUiText: Record<string, string> = {
 };
 
 const englishUiText: Record<string, string> = {
+  "Aktiv": "Active",
+  "Offerten": "Quotes",
+  "Erledigt": "Completed",
+  "Alle Status": "All statuses",
+  "Weitere Status": "More statuses",
+  "Weitere Aktionen": "More actions",
+  "Nächste 7 Tage": "Next 7 days",
+  "Später": "Later",
+  "Heute sind keine Einsätze geplant.": "No jobs are planned for today.",
+  "weitere Termine": "more dates",
+  "Starten": "Start",
+  "Bestätigen": "Confirm",
+  "Abrechnen": "Bill",
   "Abbrechen": "Cancel",
   "Abrechnung": "Billing",
   "Aktuelle Version": "Current version",
@@ -8747,6 +8803,26 @@ function dashboardWorkJobs(jobs: JobRecord[]) {
   return sortedByExecutionDate([...standaloneJobs, ...nextSeriesOccurrences]);
 }
 
+type DashboardJobGroups = Record<"today" | "week" | "overdue" | "later" | "ongoing", Array<{ job: JobRecord; more: number }>>;
+
+/** Splits open work by urgency. A series appears once per group, with the number of further dates. */
+function dashboardJobGroups(jobs: JobRecord[], today: string): DashboardJobGroups {
+  const weekEnd = addDaysValue(today, 7);
+  const groups: DashboardJobGroups = { today: [], week: [], overdue: [], later: [], ongoing: [] };
+  const openJobs = jobs.filter((job) => !["offerte", "erledigt", "abgerechnet", "storniert"].includes(job.status) && !isSeriesMaster(job));
+  for (const job of sortedByExecutionDate(openJobs)) {
+    const start = jobExecutionDate(job);
+    const end = jobExecutionEndDate(job);
+    const group = job.consulting?.enabled && job.consulting.openEnded ? "ongoing"
+      : job.status === "in Arbeit" || (start <= today && end >= today) ? "today"
+        : end < today ? "overdue" : start <= weekEnd ? "week" : "later";
+    const known = job.seriesMasterId ? groups[group].find((entry) => entry.job.seriesMasterId === job.seriesMasterId) : undefined;
+    if (known) known.more += 1;
+    else groups[group].push({ job, more: 0 });
+  }
+  return groups;
+}
+
 function recurringJobHint(job: JobRecord, allJobs: JobRecord[], language: Language = "de") {
   if (!job.seriesMasterId) return "";
   const master = allJobs.find((item) => item.id === job.seriesMasterId);
@@ -8996,6 +9072,7 @@ function jobSortGroup(job: JobRecord, occurrences: JobRecord[]) {
 
 function jobMatchesStatusFilter(job: JobRecord, occurrences: JobRecord[], statusFilter: string) {
   if (statusFilter === "alle") return true;
+  if (statusFilter === "aktiv") return (occurrences.length > 0 ? occurrences : [job]).some((item) => ["geplant", "in Arbeit", "pausiert"].includes(item.status));
   return occurrences.length > 0
     ? occurrences.some((occurrence) => occurrence.status === statusFilter)
     : job.status === statusFilter;
@@ -9010,6 +9087,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
   const pathname = usePathname();
   const auxiliary = pathname === "/administration" ? "administration" : pathname === "/feedback" ? "feedback" : null;
   const [section, setSection] = useState<Section>(initialSection);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [staffTimeDirty, setStaffTimeDirty] = useState(false);
   const [staffTimeBusy, setStaffTimeBusy] = useState(false);
   const [language, setLanguage] = useState<Language>("de");
@@ -12504,7 +12582,18 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
     return !staffTimeDirty || window.confirm(language === "sv" ? "Kasta osparade tiduppgifter?" : language === "en" ? "Discard unsaved time entries?" : "Ungespeicherte Eingaben in der Zeiterfassung verwerfen?");
   }
 
+  function navigateToSection(id: string) {
+    setMobileMenuOpen(false);
+    if (!leaveStaffTime()) return;
+    if (auxiliary) window.history.pushState(null, "", "/");
+    if (modal === "customer") setModal(null);
+    setStaffTimeDirty(false);
+    setQuickTripOpen(false);
+    setSection(id as Section);
+  }
+
   async function openQuickTrip() {
+    setMobileMenuOpen(false);
     if (!leaveStaffTime()) return;
     setStaffTimeDirty(false);
     const requestId = ++quickTripOpenRequestRef.current;
@@ -13604,30 +13693,37 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
           pwaStandalone={pwaStandalone}
         />
       )}
-      <aside className="sidebar">
+      <aside className={mobileMenuOpen ? "sidebar mobile-menu-open" : "sidebar"} id="main-menu">
         <div className="brand">
           <CompanyBrand logoUrl={companySettings.logoUrl} name={companySettings.name} />
         </div>
-        <PersonalNavigation controller={layoutPreferences} language={language} selected={auxiliary ? "" : section}
-          select={(id) => { if (!leaveStaffTime()) return; if (auxiliary) window.history.pushState(null, "", "/"); if (modal === "customer") setModal(null); setStaffTimeDirty(false); setQuickTripOpen(false); setSection(id as Section); }}
-          items={navItems.map((item) => ({ id: item.id, label: navLabels[language][item.id], icon: <item.icon size={17}/> }))}
-          trailing={<AdministrationLinks section={section} active={auxiliary || undefined} onNavigate={href => { if (!leaveStaffTime()) return; if (modal === "customer") setModal(null); setStaffTimeDirty(false); setQuickTripOpen(false); window.history.pushState(null, "", href); }} />}/>
-        <button className="version" onClick={() => setModal("version")} type="button">
-          <span>{tx("Aktuelle Version")}</span>
-          <strong>v{appVersion.version}</strong>
-          <small>{appVersion.releaseDate}</small>
-        </button>
+        <div className="brand-claim">
+          <h1 className="brand-wordmark">{appBranding.brandName}</h1>
+          <span>{appBranding.claim}</span>
+        </div>
+        <PersonalNavigation controller={layoutPreferences} language={language} selected={auxiliary ?? section} selectedGroup={auxiliary ? "settings" : undefined}
+          select={navigateToSection}
+          groups={navGroups.map((group) => ({
+            id: group.id,
+            label: navGroupLabels[language][group.id],
+            icon: <group.icon size={18}/>,
+            items: group.items.map((item) => ({ id: item.id, label: navLabels[language][item.id], icon: <item.icon size={18}/> })),
+            trailing: group.id === "settings" ? <>
+              <AdministrationLinks section={section} active={auxiliary || undefined} onNavigate={href => { setMobileMenuOpen(false); if (!leaveStaffTime()) return; if (modal === "customer") setModal(null); setStaffTimeDirty(false); setQuickTripOpen(false); window.history.pushState(null, "", href); }} />
+              <button className="version" onClick={() => { setMobileMenuOpen(false); setModal("version"); }} type="button">
+                <Info size={18} />
+                <span>Version</span>
+                <small>{appVersion.version}</small>
+              </button>
+            </> : undefined,
+          }))}/>
       </aside>
 
       <section className="workspace">
         <header className="topbar">
-          <div>
-            <h1 className="brand-wordmark">{appBranding.brandName}</h1>
-            <span>{appBranding.claim}</span>
-          </div>
-          <div className="toolbar app-toolbar">
+          <div className="app-toolbar">
             <label className="search app-toolbar-search">
-              <Search size={16} />
+              <Search size={18} />
               <input
                 aria-label={t.search}
                 placeholder={`${t.search}...`}
@@ -13636,36 +13732,38 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
               />
             </label>
             <div className="app-toolbar-actions">
-              <label className="select-field app-toolbar-language">
-                <Languages size={16} />
-                <select
-                  aria-label={t.language}
-                  value={language}
-                  onChange={(event) => setLanguage(event.target.value as Language)}
-                >
-                  <option value="de">DE</option>
-                  <option value="sv">SV</option>
-                  <option value="en">EN</option>
-                </select>
-              </label>
-              <TenantSwitcher />
-              <button disabled={quickTripLoading} className="ghost-button app-toolbar-trip" onClick={openQuickTrip} type="button">
-                <CarFront size={16} />
-                {tx("Fahrt")}
+              <button disabled={quickTripLoading} className="ghost-button app-toolbar-trip" aria-label={tx("Fahrt")} title={tx("Fahrt")} onClick={openQuickTrip} type="button">
+                <CarFront size={18} />
+                <span>{tx("Fahrt")}</span>
               </button>
               <button className="ghost-button app-toolbar-time" type="button" aria-label={navLabels[language].time} title={navLabels[language].time} onClick={() => {
                 if (!leaveStaffTime()) return;
-                setStaffTimeDirty(false); setQuickTripOpen(false); setSection("masterData");
+                setMobileMenuOpen(false); setStaffTimeDirty(false); setQuickTripOpen(false); setSection("masterData");
                 setOperationsMasterDataRequest(`personalTime:${Date.now()}`);
-              }}><Clock3 size={16}/><span>{navLabels[language].time}</span></button>
-              <button className={`ghost-button refresh-button app-toolbar-refresh ${manualRefreshRunning ? "running" : ""}`} title={manualRefreshRunning ? tx("Aktualisiere") : tx("Aktualisieren")} disabled={manualRefreshRunning || !initialSyncComplete} onClick={() => void refreshAppDataNow()} type="button">
-                <RefreshCw size={16} />
-                {manualRefreshRunning ? tx("Aktualisiere") : tx("Aktualisieren")}
+              }}><Clock3 size={18}/><span>{navLabels[language].time}</span></button>
+              <button className={`ghost-button icon-button refresh-button app-toolbar-refresh ${manualRefreshRunning ? "running" : ""}`} aria-label={manualRefreshRunning ? tx("Aktualisiere") : tx("Aktualisieren")} title={manualRefreshRunning ? tx("Aktualisiere") : tx("Aktualisieren")} disabled={manualRefreshRunning || !initialSyncComplete} onClick={() => void refreshAppDataNow()} type="button">
+                <RefreshCw size={18} />
               </button>
-              <button aria-label={theme === "dark" ? t.light : t.dark} className="ghost-button icon-button theme-toggle app-toolbar-theme" data-tooltip={theme === "dark" ? t.light : t.dark} onClick={() => setTheme(theme === "dark" ? "light" : "dark")} type="button">
-                {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
-              </button>
-              <EmployeeLogoutButton />
+              <ProfileMenu label={mobileTabLabels[language].profile}>{(closeMenu) => <>
+                <label className="select-field app-toolbar-language">
+                  <Languages size={18} />
+                  <select
+                    aria-label={t.language}
+                    value={language}
+                    onChange={(event) => { setLanguage(event.target.value as Language); closeMenu(); }}
+                  >
+                    <option value="de">Deutsch</option>
+                    <option value="sv">Svenska</option>
+                    <option value="en">English</option>
+                  </select>
+                </label>
+                <TenantSwitcher />
+                <button className="ghost-button theme-toggle app-toolbar-theme" onClick={() => { setTheme(theme === "dark" ? "light" : "dark"); closeMenu(); }} type="button">
+                  {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+                  {theme === "dark" ? t.light : t.dark}
+                </button>
+                <EmployeeLogoutButton />
+              </>}</ProfileMenu>
             </div>
             <SyncStatus
               resourceNames={Object.fromEntries(resources.map((resource) => [resource.id, resource.name]))}
@@ -14771,6 +14869,20 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
           </section>
         </div>
       )}
+      <MobileTabBar
+        ariaLabel={mobileTabLabels[language].bar}
+        moreLabel={mobileTabLabels[language].more}
+        moreOpen={mobileMenuOpen}
+        select={navigateToSection}
+        selected={auxiliary ?? section}
+        tabs={[
+          { id: "dashboard", label: mobileTabLabels[language].dashboard, icon: <Home size={22} /> },
+          { id: "jobs", label: mobileTabLabels[language].jobs, icon: <ClipboardList size={22} /> },
+          { id: "field", label: mobileTabLabels[language].field, icon: <Wrench size={22} />, primary: true },
+          { id: "customers", label: mobileTabLabels[language].customers, icon: <UsersRound size={22} /> },
+        ]}
+        toggleMore={() => setMobileMenuOpen((open) => !open)}
+      />
     </main>
     </PersonalBlocksProvider>
   );
@@ -15115,7 +15227,12 @@ function Dashboard({
   warnings: ReactNode;
 }) {
   const tt = (value: string) => uiText(value, language);
-  const openDashboardJobs = dashboardWorkJobs(allJobs);
+  const groups = dashboardJobGroups(allJobs, currentLocalDateValue());
+  const sections = ([["today", "Heute"], ["overdue", "Überfällig"], ["week", "Nächste 7 Tage"], ["ongoing", "Laufende Daueraufträge"], ["later", "Später"]] as const)
+    .map(([id, label]) => ({ id, label, rows: groups[id] }));
+  // Without work for today, the most urgent group opens so the list never starts empty.
+  const initiallyOpen = sections.find((group) => group.rows.length > 0)?.id;
+  const [toggledGroups, setToggledGroups] = useState<Record<string, boolean>>({});
   const shortcutIcons = { planning: CalendarDays, objects: Home, reports: FileText, billing: Euro };
 
   return (
@@ -15147,17 +15264,27 @@ function Dashboard({
           </div>
         </div>
         <div className="table-list dashboard-work-list">
-          {openDashboardJobs.map((job) => (
-            <button className="job-group-tint" key={job.id} style={jobGroupStyle(job)} type="button" onClick={() => onOpenJob(job)}>
-              <div>
-                <strong>{job.title}</strong>
-                <span>{recurringJobHint(job, allJobs, language) || `${job.type} · ${isUnassignedJobAssignee(job.assignedTo) ? tt("nicht zugewiesen") : job.assignedTo}`}</span>
-              </div>
-              <span>{jobDateRangeLabel(job)}</span>
-              <Badge value={tt(job.status)} />
-            </button>
-          ))}
-          {openDashboardJobs.length === 0 && <span className="muted-line">{tt("Keine offenen Einsätze.")}</span>}
+          {groups.today.length === 0 && initiallyOpen && <span className="muted-line">{tt("Heute sind keine Einsätze geplant.")}</span>}
+          {sections.filter((group) => group.rows.length > 0).map((group) => {
+            const open = toggledGroups[group.id] ?? group.id === initiallyOpen;
+            const count = group.rows.reduce((sum, row) => sum + 1 + row.more, 0);
+            return <Fragment key={group.id}>
+              <h3 className="dashboard-group-heading"><button aria-expanded={open} className={`dashboard-group-toggle dashboard-group-${group.id}`} type="button" onClick={() => setToggledGroups((current) => ({ ...current, [group.id]: !open }))}>
+                {open ? <ChevronDown aria-hidden="true" size={18} /> : <ChevronRight aria-hidden="true" size={18} />}<span>{tt(group.label)}</span><small>{count}</small>
+              </button></h3>
+              {open && group.rows.map(({ job, more }) => (
+                <button className="job-group-tint" key={job.id} style={jobGroupStyle(job)} type="button" onClick={() => onOpenJob(job)}>
+                  <div>
+                    <strong>{job.title}</strong>
+                    <span>{recurringJobHint(job, allJobs, language) || `${job.type} · ${isUnassignedJobAssignee(job.assignedTo) ? tt("nicht zugewiesen") : job.assignedTo}`}</span>
+                  </div>
+                  <span>{group.id === "ongoing" ? tt("laufend") : jobDateRangeLabel(job)}{more > 0 && ` · +${more} ${tt("weitere Termine")}`}</span>
+                  <Badge value={tt(job.status)} />
+                </button>
+              ))}
+            </Fragment>;
+          })}
+          {!initiallyOpen && <span className="muted-line">{tt("Keine offenen Einsätze.")}</span>}
         </div>
       </section>
       </PersonalBlock>
@@ -16295,7 +16422,7 @@ function ObjectsView({
           <div className="object-row-main">
             <ObjectThumbnail object={object} />
             <div>
-              <strong>{objectTypeName(objectTypeDefinitions, object.type, language)} · {object.name}</strong>
+              <strong>{object.name}</strong>
               <span>{object.owner}</span>
             </div>
             <span>{object.region}</span>
@@ -16557,7 +16684,7 @@ function CustomersView({
                     </button>
                     {latestMessage ? (
                       <span>{formatCreatedAt(latestMessage.sentAt || latestMessage.createdAt)} · {latestMessage.subject}</span>
-                    ) : (
+                    ) : communicationOpen && (
                       <span>{tt("Noch keine Nachrichten vorhanden.")}</span>
                     )}
                   </div>
@@ -16709,7 +16836,7 @@ function JobsView({
   const [activeGroupOpen, setActiveGroupOpen] = useState(true);
   const [completedGroupOpen, setCompletedGroupOpen] = useState(false);
   const [cancelledGroupOpen, setCancelledGroupOpen] = useState(false);
-  const [statusFilter, setStatusFilter] = useState("alle");
+  const [statusFilter, setStatusFilter] = useState("aktiv");
   const [consultingEntryJobId, setConsultingEntryJobId] = useState("");
   const [consultingEditingEntryId, setConsultingEditingEntryId] = useState("");
   const [consultingEntryDate, setConsultingEntryDate] = useState(currentLocalDateValue());
@@ -16908,6 +17035,24 @@ function JobsView({
     const isExpanded = expandedSeriesIds.includes(job.id);
     const summary = isRecurring ? seriesSummary(job, occurrences, reports) : null;
     const weekReports = isRecurring ? seriesWeekReports(occurrences, reports) : [];
+    const isOffer = !isRecurring && job.status === "offerte";
+    const canStart = !isRecurring && !["offerte", "storniert", "erledigt", "abgerechnet"].includes(job.status);
+    const canBill = !isRecurring && job.status === "erledigt" && jobBillingEnabled(job);
+    const consultingActive = Boolean(job.consulting?.enabled) && !isRecurring && !["storniert", "abgerechnet"].includes(job.status);
+
+    // Exactly one visible next step per row; everything else stays in the menu.
+    function renderPrimaryJobAction() {
+      const button = (icon: ReactNode, text: string, label: string | undefined, onClick: () => void, className = "") => (
+        <button aria-label={label} className={`ghost-button job-primary-action ${className}`.trim()} onClick={onClick} type="button">{icon}{text}</button>
+      );
+      if (job.status === "storniert") return button(<RotateCcw size={18} />, tt("Reaktivieren"), `${tt("Auftrag")} ${job.title} ${tt("Reaktivieren")}`, () => onRestore(job));
+      if (isRecurring) return button(isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />, tt("Teilaufträge"), `${job.title} ${tt("Teilaufträge")} ${isExpanded ? tt("Ausblenden") : tt("Anzeigen")}`, () => toggleSeries(job.id));
+      if (isOffer) return button(<Check size={18} />, tt("Bestätigen"), `Offerte ${job.title} als Auftrag bestätigen`, () => onConfirmOffer(job));
+      if (consultingActive) return button(<Plus size={18} />, tt("Leistung erfassen"), undefined, () => openConsultingEntry(job), "consulting-entry-button");
+      if (canStart) return button(<PlayCircle size={18} />, tt("Starten"), `${tt("Auftrag")} ${job.title} starten`, () => onStart(job));
+      if (canBill) return button(<Euro size={18} />, tt("Abrechnen"), `${tt("Auftrag")} ${job.title} ${tt("Auftrag in Abrechnung übernehmen")}`, () => onMoveToBilling(job));
+      return null;
+    }
 
     return (
       <article className={`job-row job-group-tint ${isRecurring ? "series-job-row" : ""}`} key={job.id} style={jobGroupStyle(job)}>
@@ -16935,21 +17080,6 @@ function JobsView({
                 {expandedConsultingIds.includes(job.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
                 <span>{tt("Leistungsnachweise")} ({job.consulting.entries.length})</span>
               </button>
-              <div className="consulting-primary-actions">
-              <button className="ghost-button compact consulting-service-list-button" type="button" onClick={() => setServiceListJobId(job.id)}>
-                <ClipboardList size={15} />{serviceListLabels[language].title}
-              </button>
-              {!isRecurring && !["storniert", "abgerechnet"].includes(job.status) && (
-                <>
-                  {(consultingOpenMinutes(job) > 0 || consultingOpenAmount(job) > 0) && (
-                    <button className="ghost-button compact consulting-bill-button" onClick={() => openConsultingBilling(job)} type="button">
-                      <Euro size={15} />
-                      {tt("Offene Leistungen abrechnen")}
-                    </button>
-                  )}
-                </>
-              )}
-              </div>
             </div>
           )}
           {!isRecurring && job.executionDate && jobDateRangeLabel(job) !== jobOriginalDateRangeLabel(job) && (
@@ -16963,37 +17093,20 @@ function JobsView({
             {!isRecurring && <Badge value={tt(job.status)} />}
           </div>
           <div className="row-actions">
-            {job.consulting?.enabled && !isRecurring && !["storniert", "abgerechnet"].includes(job.status) && (
-              <button className="ghost-button compact consulting-entry-button create-button" onClick={() => openConsultingEntry(job)} type="button">
-                <Plus size={15} />{tt("Leistung erfassen")}
-              </button>
-            )}
-            {isRecurring && (
-              <IconAction label={`${job.title} ${tt("Teilaufträge")} ${isExpanded ? tt("Ausblenden") : tt("Anzeigen")}`} onClick={() => toggleSeries(job.id)}>
-                {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
-              </IconAction>
-            )}
-            {!isRecurring && job.status === "offerte" && (
-              <>
-                {object && <CommunicationActions title={`${tt("Offerte")} · ${job.title}`} text={`${job.title}\n${object.name}\n${jobDateRangeLabel(job)}`} language={language} email={offerRecipientEmail(object, customer)} phone={customer?.phone} onEmail={() => onSendOffer(job)} document={async () => ({ blob: await createOfferPdfBlob(job, object, customer, services, companySettings), name: `${safeFileName(job.title)}.pdf` })} />}
-                <IconAction label={`Offerte ${job.title} als Auftrag bestätigen`} onClick={() => onConfirmOffer(job)}><Check size={16} /></IconAction>
-              </>
-            )}
-            <IconAction label={`${tt("Auftrag")} ${job.title} ${tt("Bearbeiten")}`} onClick={() => onEdit(job)}><Pencil size={16} /></IconAction>
-            {!isRecurring && !["offerte", "storniert", "erledigt", "abgerechnet"].includes(job.status) && (
-              <>
-                {object && <CommunicationActions title={`${tt("Auftragsbestätigung")} · ${job.title}`} text={`${job.title}\n${object.name}\n${jobDateRangeLabel(job)}`} language={language} email={offerRecipientEmail(object, customer)} phone={customer?.phone} onEmail={() => onSendOrderConfirmation(job)} document={async () => ({ blob: await createOfferPdfBlob(job, object, customer, services, companySettings, "confirmation"), name: `${safeFileName(job.title)}.pdf` })} />}
-                <IconAction label={`${tt("Auftrag")} ${job.title} starten`} onClick={() => onStart(job)}><PlayCircle size={16} /></IconAction>
-              </>
-            )}
-            {!isRecurring && job.status === "erledigt" && jobBillingEnabled(job) && (
-              <IconAction label={`${tt("Auftrag")} ${job.title} ${tt("Auftrag in Abrechnung übernehmen")}`} onClick={() => onMoveToBilling(job)}><Euro size={16} /></IconAction>
-            )}
-            {job.status === "storniert" ? (
-              <IconAction label={`${tt("Auftrag")} ${job.title} ${tt("Reaktivieren")}`} onClick={() => onRestore(job)}><RotateCcw size={16} /></IconAction>
-            ) : (
-              job.status !== "abgerechnet" && <IconAction danger label={`${tt("Auftrag")} ${job.title} ${tt("Stornieren")}`} onClick={() => onCancel(job)}><X size={16} /></IconAction>
-            )}
+            {renderPrimaryJobAction()}
+            <MoreMenu label={`${tt("Weitere Aktionen")} ${job.title}`}>{(closeMenu) => {
+              const act = (action: () => void) => () => { closeMenu(); action(); };
+              return <>
+                <MenuAction icon={<Pencil size={18} />} text={tt("Bearbeiten")} label={`${tt("Auftrag")} ${job.title} ${tt("Bearbeiten")}`} onClick={act(() => onEdit(job))} />
+                {canStart && consultingActive && <MenuAction icon={<PlayCircle size={18} />} text={tt("Starten")} label={`${tt("Auftrag")} ${job.title} starten`} onClick={act(() => onStart(job))} />}
+                {job.consulting?.enabled && <MenuAction icon={<ClipboardList size={18} />} text={serviceListLabels[language].title} onClick={act(() => setServiceListJobId(job.id))} />}
+                {consultingActive && (consultingOpenMinutes(job) > 0 || consultingOpenAmount(job) > 0) && <MenuAction icon={<Euro size={18} />} text={tt("Offene Leistungen abrechnen")} onClick={act(() => openConsultingBilling(job))} />}
+                {canBill && consultingActive && <MenuAction icon={<Euro size={18} />} text={tt("Auftrag in Abrechnung übernehmen")} label={`${tt("Auftrag")} ${job.title} ${tt("Auftrag in Abrechnung übernehmen")}`} onClick={act(() => onMoveToBilling(job))} />}
+                {object && isOffer && <div className="more-menu-documents"><span>{tt("Offerte")}</span><CommunicationActions title={`${tt("Offerte")} · ${job.title}`} text={`${job.title}\n${object.name}\n${jobDateRangeLabel(job)}`} language={language} email={offerRecipientEmail(object, customer)} phone={customer?.phone} onEmail={() => onSendOffer(job)} document={async () => ({ blob: await createOfferPdfBlob(job, object, customer, services, companySettings), name: `${safeFileName(job.title)}.pdf` })} /></div>}
+                {object && canStart && <div className="more-menu-documents"><span>{tt("Auftragsbestätigung")}</span><CommunicationActions title={`${tt("Auftragsbestätigung")} · ${job.title}`} text={`${job.title}\n${object.name}\n${jobDateRangeLabel(job)}`} language={language} email={offerRecipientEmail(object, customer)} phone={customer?.phone} onEmail={() => onSendOrderConfirmation(job)} document={async () => ({ blob: await createOfferPdfBlob(job, object, customer, services, companySettings, "confirmation"), name: `${safeFileName(job.title)}.pdf` })} /></div>}
+                {!["storniert", "abgerechnet"].includes(job.status) && <MenuAction danger icon={<X size={18} />} text={tt("Stornieren")} label={`${tt("Auftrag")} ${job.title} ${tt("Stornieren")}`} onClick={act(() => onCancel(job))} />}
+              </>;
+            }}</MoreMenu>
           </div>
         </div>
         {job.consulting?.enabled && expandedConsultingIds.includes(job.id) && (
@@ -17059,24 +17172,15 @@ function JobsView({
                   </div>
                   <div className="row-actions">
                     <Badge value={tt(occurrence.status)} />
-                    <IconAction label={`${tt("Teilauftrag")} ${occurrenceExecutionDate} ${tt("Bearbeiten")}`} onClick={() => onEdit(occurrence)}><Pencil size={16} /></IconAction>
-                    {occurrence.status === "offerte" && (
-                      <>
-                        {object && <CommunicationActions title={`${tt("Offerte")} · ${occurrence.title}`} text={`${occurrence.title}\n${object.name}\n${occurrenceExecutionDate}`} language={language} email={offerRecipientEmail(object, customer)} phone={customer?.phone} onEmail={() => onSendOffer(occurrence)} document={async () => ({ blob: await createOfferPdfBlob(occurrence, object, customer, services, companySettings), name: `${safeFileName(occurrence.title)}.pdf` })} />}
-                        <IconAction label={`Teilauftrag ${occurrenceExecutionDate} als Auftrag bestätigen`} onClick={() => onConfirmOffer(occurrence)}><Check size={16} /></IconAction>
-                      </>
-                    )}
-                    {occurrence.status !== "storniert" && !["offerte", "erledigt", "abgerechnet"].includes(occurrence.status) && (
-                      <IconAction label={`${tt("Teilauftrag")} ${occurrenceExecutionDate} starten`} onClick={() => onStart(occurrence)}><PlayCircle size={16} /></IconAction>
-                    )}
-                    {occurrence.status === "erledigt" && jobBillingEnabled(occurrence) && (
-                      <IconAction label={`${tt("Teilauftrag")} ${occurrenceExecutionDate} ${tt("Auftrag in Abrechnung übernehmen")}`} onClick={() => onMoveToBilling(occurrence)}><Euro size={16} /></IconAction>
-                    )}
-                    {occurrence.status === "storniert" ? (
-                      <IconAction label={`${tt("Teilauftrag")} ${occurrenceExecutionDate} ${tt("Reaktivieren")}`} onClick={() => onRestore(occurrence)}><RotateCcw size={16} /></IconAction>
-                    ) : (
-                      <IconAction danger label={`${tt("Teilauftrag")} ${occurrenceExecutionDate} ${tt("Stornieren")}`} onClick={() => onCancel(occurrence)}><X size={16} /></IconAction>
-                    )}
+                    {occurrence.status === "offerte" && <button aria-label={`Teilauftrag ${occurrenceExecutionDate} als Auftrag bestätigen`} className="ghost-button job-primary-action" onClick={() => onConfirmOffer(occurrence)} type="button"><Check size={18} />{tt("Bestätigen")}</button>}
+                    {!["storniert", "offerte", "erledigt", "abgerechnet"].includes(occurrence.status) && <button aria-label={`${tt("Teilauftrag")} ${occurrenceExecutionDate} starten`} className="ghost-button job-primary-action" onClick={() => onStart(occurrence)} type="button"><PlayCircle size={18} />{tt("Starten")}</button>}
+                    {occurrence.status === "erledigt" && jobBillingEnabled(occurrence) && <button aria-label={`${tt("Teilauftrag")} ${occurrenceExecutionDate} ${tt("Auftrag in Abrechnung übernehmen")}`} className="ghost-button job-primary-action" onClick={() => onMoveToBilling(occurrence)} type="button"><Euro size={18} />{tt("Abrechnen")}</button>}
+                    {occurrence.status === "storniert" && <button aria-label={`${tt("Teilauftrag")} ${occurrenceExecutionDate} ${tt("Reaktivieren")}`} className="ghost-button job-primary-action" onClick={() => onRestore(occurrence)} type="button"><RotateCcw size={18} />{tt("Reaktivieren")}</button>}
+                    <MoreMenu label={`${tt("Weitere Aktionen")} ${tt("Teilauftrag")} ${occurrenceExecutionDate}`}>{(closeMenu) => <>
+                      <MenuAction icon={<Pencil size={18} />} text={tt("Bearbeiten")} label={`${tt("Teilauftrag")} ${occurrenceExecutionDate} ${tt("Bearbeiten")}`} onClick={() => { closeMenu(); onEdit(occurrence); }} />
+                      {object && occurrence.status === "offerte" && <div className="more-menu-documents"><span>{tt("Offerte")}</span><CommunicationActions title={`${tt("Offerte")} · ${occurrence.title}`} text={`${occurrence.title}\n${object.name}\n${occurrenceExecutionDate}`} language={language} email={offerRecipientEmail(object, customer)} phone={customer?.phone} onEmail={() => onSendOffer(occurrence)} document={async () => ({ blob: await createOfferPdfBlob(occurrence, object, customer, services, companySettings), name: `${safeFileName(occurrence.title)}.pdf` })} /></div>}
+                      {occurrence.status !== "storniert" && <MenuAction danger icon={<X size={18} />} text={tt("Stornieren")} label={`${tt("Teilauftrag")} ${occurrenceExecutionDate} ${tt("Stornieren")}`} onClick={() => { closeMenu(); onCancel(occurrence); }} />}
+                    </>}</MoreMenu>
                   </div>
                 </div>
               );
@@ -17120,17 +17224,18 @@ function JobsView({
         </button>
       </div>
       <div className="status-filter-bar" aria-label={`${tt("Auftrag")} ${tt("Status")} ${tt("filtern")}`}>
-        {["alle", "offerte", "geplant", "in Arbeit", "pausiert", "erledigt", "abgerechnet", "storniert"].map((status) => (
-          <button
-            className={statusFilter === status ? "active" : ""}
-            key={status}
-            onClick={() => setStatusFilter(status)}
-            type="button"
-          >
-            {tt(status === "alle" ? "Alle" : status)}
-          </button>
-        ))}
+        {([["aktiv", "Aktiv"], ["offerte", "Offerten"], ["erledigt", "Erledigt"], ["alle", "Alle"]] as const).map(([status, label]) => {
+          const selected = status === "alle" ? !["aktiv", "offerte", "erledigt"].includes(statusFilter) : statusFilter === status;
+          return <button aria-pressed={selected} className={selected ? "active" : ""} key={status} onClick={() => setStatusFilter(status)} type="button">
+            {tt(label)} <small>{jobs.filter((job) => !job.seriesMasterId && jobMatchesStatusFilter(job, occurrenceGroups[job.id] ?? [], status)).length}</small>
+          </button>;
+        })}
       </div>
+      {!["aktiv", "offerte", "erledigt"].includes(statusFilter) && <div className="status-filter-bar status-filter-bar-detail" aria-label={tt("Weitere Status")} role="group">
+        {["alle", "geplant", "in Arbeit", "pausiert", "abgerechnet", "storniert"].map((status) => (
+          <button aria-pressed={statusFilter === status} className={statusFilter === status ? "active" : ""} key={status} onClick={() => setStatusFilter(status)} type="button">{tt(status === "alle" ? "Alle Status" : status)}</button>
+        ))}
+      </div>}
       {renderJobGroup(tt("Aktive Aufträge"), activeRootJobs.length, activeGroupOpen, () => setActiveGroupOpen((open) => !open), activeRootJobs)}
       {activeRootJobs.length === 0 && completedRootJobs.length === 0 && cancelledRootJobs.length === 0 && <span className="muted-line">{tt("Keine Aufträge für diesen Status.")}</span>}
       {renderJobGroup(tt("Erledigte Aufträge"), completedRootJobs.length, completedGroupOpen, () => setCompletedGroupOpen((open) => !open), completedRootJobs)}
@@ -17584,53 +17689,7 @@ function PlanningView({
         </div>
       </div>
       <div className="dispatch-calendar">
-        {ongoingJobs.length > 0 && (
-          <section className="dispatch-ongoing-panel">
-            <header>
-              <div>
-                <strong>{tt("Laufende Daueraufträge")}</strong>
-                <span>{ongoingJobs.length} {tt("laufend")}</span>
-              </div>
-              <p>{tt("Aufträge ohne festen Einsatztermin bleiben hier sichtbar und werden nicht als überfällig behandelt.")}</p>
-            </header>
-            <div className="dispatch-ongoing-list">
-              {ongoingJobs.map(renderOngoingJob)}
-            </div>
-          </section>
-        )}
-        <section
-          className="dispatch-undisposed-panel"
-          onDragOver={(event) => {
-            event.preventDefault();
-            event.dataTransfer.dropEffect = "move";
-          }}
-          onDrop={handleUndisposedDrop}
-        >
-          <header>
-            <div>
-              <strong>{tt("Undisponiert")}</strong>
-              <span>{undisposedJobs.length} offen</span>
-            </div>
-            <p>{tt("Aufträge hier ablegen, wenn sie aus der Einsatzplanung herausgenommen werden sollen.")}</p>
-          </header>
-          <div className="dispatch-undisposed-list">
-            {undisposedJobs.length > 0 ? undisposedJobs.map(renderDispatchJob) : <p>{tt("Keine undisponierten Aufträge.")}</p>}
-          </div>
-        </section>
-        {overdueJobs.length > 0 && (
-          <section className="dispatch-day dispatch-overdue">
-            <header>
-              <CalendarDays size={16} />
-              <div>
-                <strong>{tt("Überfällig")}</strong>
-                <span>{overdueJobs.length} offen</span>
-              </div>
-            </header>
-            <div className="dispatch-day-jobs">
-              {overdueJobs.map(renderDispatchJob)}
-            </div>
-          </section>
-        )}
+        <div className="dispatch-board-scroll">
         <div
           className="dispatcher-board"
           style={{
@@ -17673,6 +17732,54 @@ function PlanningView({
             </div>
           ))}
         </div>
+        </div>
+        {overdueJobs.length > 0 && (
+          <details className="dispatch-day dispatch-overdue dispatch-fold">
+            <summary>
+              <CalendarDays size={18} />
+              <div>
+                <strong>{tt("Überfällig")}</strong>
+                <span>{overdueJobs.length} {tt("offen")}</span>
+              </div>
+            </summary>
+            <div className="dispatch-day-jobs">
+              {overdueJobs.map(renderDispatchJob)}
+            </div>
+          </details>
+        )}
+        <section
+          className="dispatch-undisposed-panel"
+          onDragOver={(event) => {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = "move";
+          }}
+          onDrop={handleUndisposedDrop}
+        >
+          <header>
+            <div>
+              <strong>{tt("Undisponiert")}</strong>
+              <span>{undisposedJobs.length} offen</span>
+            </div>
+            <p>{tt("Aufträge hier ablegen, wenn sie aus der Einsatzplanung herausgenommen werden sollen.")}</p>
+          </header>
+          <div className="dispatch-undisposed-list">
+            {undisposedJobs.length > 0 ? undisposedJobs.map(renderDispatchJob) : <p>{tt("Keine undisponierten Aufträge.")}</p>}
+          </div>
+        </section>
+        {ongoingJobs.length > 0 && (
+          <details className="dispatch-ongoing-panel dispatch-fold">
+            <summary>
+              <div>
+                <strong>{tt("Laufende Daueraufträge")}</strong>
+                <span>{ongoingJobs.length} {tt("laufend")}</span>
+              </div>
+              <p>{tt("Aufträge ohne festen Einsatztermin bleiben hier sichtbar und werden nicht als überfällig behandelt.")}</p>
+            </summary>
+            <div className="dispatch-ongoing-list">
+              {ongoingJobs.map(renderOngoingJob)}
+            </div>
+          </details>
+        )}
       </div>
       {selectedDispatchReport && selectedDispatchObject && (
         <div className="modal-backdrop">

@@ -2,17 +2,17 @@
 
 :root {
   --background: #f5f5f7;
-  --foreground: #1d1d1f;
+  --foreground: #16181d;
   --paper: #ffffff;
   --paper-soft: #f9f9fb;
   --line: #d2d2d7;
-  --muted: #6e6e73;
+  --muted: #5a6070;
   --brand: #0071e3;
   --brand-2: #2997ff;
   --accent: #86868b;
   --good: #248a3d;
   --warning: #b26a00;
-  --danger: #d70015;
+  --danger: #b3261e;
   --shadow: rgba(0, 0, 0, 0.08);
   --form-control-height: 44px;
 }
@@ -128,12 +128,11 @@ button {
 :root select:not([multiple]):not([size]):has(+ svg) { background-image: none; }
 :root input:is([type="date"], [type="time"], [type="datetime-local"]) { -webkit-appearance: none; appearance: none; }
 :root input[type="search"] { -webkit-appearance: none; appearance: none; }
-:root .list-toolbar input[type="search"] { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--foreground); font: inherit; font-size: 16px; }
-:root :is(.list-toolbar, .billing-ledger-filters) select { border: 1px solid var(--line); border-radius: 6px; background-color: var(--paper); color: var(--foreground); font-family: inherit; font-size: 16px; }
+:root .list-toolbar input[type="search"] { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--foreground); font: inherit; font-size: 16px; }
+:root :is(.list-toolbar, .billing-ledger-filters) select { border: 1px solid var(--line); border-radius: 8px; background-color: var(--paper); color: var(--foreground); font-family: inherit; font-size: 16px; }
 .billing-ledger-search { --form-control-text-inset: 34px; }
 :root input::-webkit-date-and-time-value { min-height: 22px; text-align: left; }
 :root :is(.search, .select-field) { --form-control-height: 42px; height: 44px; min-height: 44px; }
-:root .app-toolbar-language select { --form-control-text-inset: 0px; padding-inline-end: 18px; background-position: right center; background-size: 14px 14px; }
 
 .app {
   background: var(--background);
@@ -143,59 +142,26 @@ button {
   min-height: 100vh;
 }
 
-.sidebar {
-  background: #111111;
-  color: #f8fbf6;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  height: 100dvh;
-  overflow-y: auto;
-  padding: 22px 18px;
-  position: sticky;
-  top: 0;
-}
-
-.brand {
-  align-items: center;
-  display: flex;
-  gap: 12px;
-  min-height: 54px;
-}
-
-.brand img {
-  height: auto;
-  max-width: 100%;
-  object-fit: contain;
-}
-
-.company-brand-name { display: block; min-width: 0; overflow-wrap: anywhere; font-size: 18px; line-height: 1.3; }
+.company-brand-name { display: block; min-width: 0; overflow-wrap: anywhere; font-size: 20px; line-height: 1.3; }
 .brand .company-brand-image { width: auto; max-width: 100%; height: auto; max-height: 54px; object-position: left center; }
 .brand .company-brand-image-light { background-color: #fff; border-radius: 4px; padding: 4px 6px; }
 .brand .company-brand-image-invert { filter: invert(1); }
-@media (max-width: 1180px) { .sidebar .brand .company-brand-image { max-height: 32px; max-width: min(280px, 100%); } }
-@media (max-width: 600px) { .sidebar .brand .company-brand-image { max-height: 26px; max-width: min(190px, 100%); } }
 .master-data-workspace .panel > .panel-title.company-details-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 240px); gap: 16px 24px; align-items: start; }
 .company-logo-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: min(100%, 240px); min-width: 0; justify-self: end; }
-.master-data-workspace .company-details-head .company-logo-editor > span { margin: 0; font-size: 12px; font-weight: 600; }
+.master-data-workspace .company-details-head .company-logo-editor > span { margin: 0; font-size: 14px; font-weight: 600; }
 .company-details-head .company-logo-editor > .row-actions { display: flex; flex-direction: row; justify-content: flex-end; align-self: center; flex-wrap: nowrap; width: 100%; gap: 8px; }
-.company-logo-preview { display: flex; align-items: center; width: 100%; height: 64px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: #111; overflow: hidden; }
+.company-logo-preview { display: flex; align-items: center; width: 100%; height: 64px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: #111; overflow: hidden; }
 .company-logo-preview img { max-width: 100%; height: auto; max-height: 46px; object-fit: contain; object-position: center; }
 .company-logo-preview .company-brand-name { font-size: 14px; line-height: 1.3; }
-.company-details-head .company-logo-editor > .row-actions > .company-logo-upload { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 0 1 auto; width: max-content; max-width: 100%; min-height: 44px; margin: 0; padding: 8px 10px; font-size: 13px; cursor: pointer; }
+.company-details-head .company-logo-editor > .row-actions > .company-logo-upload { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: 0 1 auto; width: max-content; max-width: 100%; min-height: 44px; margin: 0; padding: 8px 10px; font-size: 14px; cursor: pointer; }
 .company-details-head .company-logo-editor > .row-actions > .icon-button { flex: 0 0 44px; width: 44px; min-width: 44px; height: 44px; min-height: 44px; }
 .company-logo-upload > svg { flex: none; }
 .company-logo-upload input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .company-logo-upload:focus-within { outline: 2px solid #0074e8; outline-offset: 2px; }
 @media (max-width: 600px) { .master-data-workspace .panel > .panel-title.company-details-head { grid-template-columns: minmax(0, 1fr); } }
 
-.sidebar nav {
-  display: grid;
-  gap: 5px;
-}
-
 .personal-navigation { min-width: 0; display: grid; gap: 4px; }
-.personal-drag-handle, .sidebar nav .personal-drag-handle { position: absolute; width: 1px; min-width: 1px; height: 1px; min-height: 1px; border: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.personal-drag-handle { position: absolute; width: 1px; min-width: 1px; height: 1px; min-height: 1px; border: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .personal-nav-entry:has(> .personal-drag-handle:focus-visible),
 .personal-vehicle-heading:has(> .personal-drag-handle:focus-visible),
 .personal-block-item:has(> .personal-block-controls > .personal-drag-handle:focus-visible) { outline: 2px solid var(--brand); outline-offset: -2px; }
@@ -212,12 +178,11 @@ button {
 .sidebar .personal-drag-handle { color: inherit; background: transparent; }
 .sidebar .personal-dragging { background: #292929; }
 .personal-nav-entry { display: flex; align-items: center; gap: 4px; min-width: 0; }
-.sidebar nav .nav-link { flex: 1 1 auto; }
 .personal-order-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .personal-order-toolbar[aria-busy="true"] { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-.personal-order-toolbar > span { font-size: 12px; color: var(--muted); }
+.personal-order-toolbar > span { font-size: 14px; color: var(--muted); }
 .personal-order-toolbar > span:empty { display: none; }
-.sidebar .personal-order-toolbar .ghost-button { color: inherit; background: transparent; min-height: 44px; padding: 6px 8px; font-size: 13px; }
+.sidebar .personal-order-toolbar .ghost-button { color: inherit; background: transparent; min-height: 44px; padding: 6px 8px; font-size: 14px; }
 .sidebar .personal-order-toolbar > span { color: #c2c6cc; }
 .personal-vehicle-blocks { min-width: 0; }
 .personal-vehicle-block { border-bottom: 1px solid var(--line); }
@@ -226,58 +191,12 @@ button {
 .personal-vehicle-blocks .vehicle-disclosure span { overflow-wrap: anywhere; font-size: 16px; font-weight: 700; color: var(--foreground); }
 .vehicle-disclosure svg { flex-shrink: 0; }
 .vehicle-disclosure svg.expanded { transform: rotate(90deg); }
-.vehicle-disclosure small { color: var(--muted); font-size: 13px; margin-left: auto; }
+.vehicle-disclosure small { color: var(--muted); font-size: 14px; margin-left: auto; }
 .vehicle-block-content { padding: 8px 0 16px; }
 .vehicle-block-content[hidden] { display: none; }
 .vehicle-block-content .object-attachment-section { border: 0; padding: 0; background: transparent; }
 .vehicle-block-content .attachment-section-head { justify-content: flex-end; }
 .vehicle-block-content .resource-standard-trips { border: 0; margin: 0; padding: 0; }
-
-.sidebar nav button,
-.version {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  color: rgba(248, 251, 246, 0.76);
-  display: flex;
-  gap: 10px;
-  min-height: 40px;
-  padding: 0 10px;
-  text-align: left;
-}
-
-.sidebar nav button.active,
-.sidebar nav button:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-}
-
-.version {
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  display: grid;
-  gap: 3px;
-  margin-top: auto;
-  min-height: auto;
-  padding: 12px;
-  width: 100%;
-}
-
-.version span {
-  color: rgba(248, 251, 246, 0.72);
-  font-size: 12px;
-}
-
-.version strong {
-  color: #fff;
-  font-size: 18px;
-}
-
-.version small {
-  color: rgba(248, 251, 246, 0.62);
-  font-size: 11px;
-}
 
 .workspace {
   align-content: start;
@@ -300,11 +219,10 @@ button {
 .modal header p,
 .phone-card p {
   color: var(--accent);
-  font-size: 11px;
-  font-weight: 850;
+  font-size: 14px;
+  font-weight: 700;
   letter-spacing: 0;
   margin: 0 0 4px;
-  text-transform: uppercase;
 }
 
 .topbar h1 {
@@ -355,8 +273,8 @@ button {
   border: 1px solid color-mix(in srgb, var(--warning), var(--paper) 66%);
   border-radius: 8px;
   color: var(--foreground);
-  font-size: 12px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.25;
   margin: 0;
   max-width: min(420px, 100%);
@@ -371,7 +289,7 @@ button {
   color: var(--muted);
   display: inline-flex;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   gap: 6px;
   min-height: 28px;
@@ -395,7 +313,7 @@ button {
 
 .sync-status-details span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.45;
 }
 
@@ -413,7 +331,7 @@ button {
   background: color-mix(in srgb, currentColor 12%, transparent);
   border-radius: 999px;
   display: inline-flex;
-  font-size: 11px;
+  font-size: 14px;
   justify-content: center;
   min-height: 18px;
   min-width: 18px;
@@ -469,7 +387,7 @@ button {
   background: var(--brand);
   border: 1px solid var(--brand);
   color: #fff;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .ghost-button,
@@ -489,7 +407,7 @@ button {
   justify-content: center;
   gap: 8px;
   box-sizing: border-box;
-  min-height: 40px;
+  min-height: 44px;
   max-width: 100%;
   padding: 9px 12px;
   border: 1px solid var(--line);
@@ -528,7 +446,7 @@ button {
   border: 1px solid var(--line);
   color: var(--brand);
   justify-content: center;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 10px;
 }
 
@@ -555,8 +473,8 @@ button {
 
 .checkbox-line span {
   color: var(--foreground);
-  font-size: 13px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.25;
   text-transform: none;
 }
@@ -567,10 +485,10 @@ button {
   border-radius: 8px;
   color: var(--brand);
   display: inline-flex;
-  height: 36px;
+  height: 44px;
   justify-content: center;
   position: relative;
-  width: 36px;
+  width: 44px;
 }
 
 .icon-button.danger {
@@ -578,19 +496,19 @@ button {
 }
 
 .theme-toggle {
-  height: 34px;
-  min-height: 34px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
-  width: 34px;
+  width: 44px;
 }
 
 .icon-button[data-tooltip]::after {
   background: var(--foreground);
-  border-radius: 7px;
+  border-radius: 8px;
   bottom: calc(100% + 8px);
   color: var(--paper);
   content: attr(data-tooltip);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   left: 50%;
   line-height: 1.2;
@@ -637,7 +555,7 @@ button {
   min-height: 0;
   padding: 0;
   text-align: center;
-  width: 32px;
+  width: 44px;
 }
 
 .archive-notice {
@@ -645,7 +563,7 @@ button {
   border: 1px solid color-mix(in srgb, var(--warning), var(--paper) 62%);
   border-radius: 8px;
   color: var(--foreground);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   margin: 0 0 12px;
   padding: 10px 12px;
@@ -666,9 +584,8 @@ button {
 
 .list-toolbar span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .list-toolbar input,
@@ -728,8 +645,8 @@ button {
   color: var(--muted);
   display: flex;
   flex-wrap: wrap;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   gap: 6px 14px;
   padding: 8px 10px;
 }
@@ -775,13 +692,13 @@ button {
 
 .quickbar strong {
   color: var(--brand);
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1;
 }
 .quickbar .quickbar-card { width: 100%; }
 
 .quickbar span {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.2;
 }
 
@@ -793,7 +710,7 @@ button {
 .phone-card span,
 .planning-grid small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .layout {
@@ -906,7 +823,7 @@ button {
 .object-file h2,
 .phone-card h2,
 .modal h2 {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.16;
   margin: 0;
 }
@@ -999,9 +916,8 @@ button {
 
 .billing-summary-grid span {
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .billing-summary-grid strong {
@@ -1016,9 +932,8 @@ button {
 
 .compact-select span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .compact-select select {
@@ -1055,10 +970,10 @@ button {
   border-radius: 999px;
   color: var(--muted);
   display: inline-flex;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   justify-content: center;
-  min-height: 34px;
+  min-height: 44px;
   min-width: 118px;
   padding: 7px 14px;
   text-align: center;
@@ -1093,9 +1008,8 @@ button {
 
 .analytics-period-fields span {
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 850;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .analytics-period-fields input {
@@ -1103,11 +1017,11 @@ button {
   -webkit-appearance: none;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   box-shadow: none;
   color: var(--foreground);
   font-size: var(--analytics-date-font-size);
-  font-weight: 500;
+  font-weight: 400;
   min-width: 0;
   text-align: center;
   width: 100%;
@@ -1122,7 +1036,7 @@ button {
   padding: 0;
   font: inherit;
   font-size: var(--analytics-date-font-size);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .analytics-period-fields input::-webkit-date-and-time-value {
@@ -1155,13 +1069,12 @@ button {
 .analytics-summary-grid span,
 .analytics-table-head span {
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 850;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .analytics-summary-grid strong {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
   text-align: center;
 }
@@ -1249,9 +1162,8 @@ button {
 
 .analytics-report-summary span {
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 850;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .analytics-report-list {
@@ -1282,7 +1194,7 @@ button {
 
 .analytics-report-list > article > header span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .analytics-work-list {
@@ -1301,7 +1213,7 @@ button {
 
 .analytics-work-list > div > span {
   color: var(--accent);
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .analytics-work-list p {
@@ -1373,7 +1285,7 @@ button {
   color: var(--muted);
   display: grid;
   gap: 3px;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.35;
   min-width: 0;
 }
@@ -1381,7 +1293,7 @@ button {
 .billing-lines-preview > span,
 .accounting-preview > span {
   color: var(--brand);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .billing-lines-preview small,
@@ -1406,12 +1318,12 @@ button {
 }
 
 .billing-total-box strong {
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .billing-total-box span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .billing-actions {
@@ -1445,8 +1357,8 @@ button {
 
 .billing-status-group > header span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   text-transform: none;
 }
 
@@ -1542,7 +1454,7 @@ button {
 }
 
 .compact-title h3 {
-  font-size: 18px;
+  font-size: 20px;
   margin: 0;
 }
 
@@ -1568,7 +1480,7 @@ button {
 
 .dashboard-work-list > button > span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .job-group-tint {
@@ -1661,8 +1573,8 @@ button {
   color: var(--brand);
   display: inline-flex;
   flex: 0 0 auto;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   gap: 5px;
   justify-content: flex-start;
   min-height: 24px;
@@ -1683,7 +1595,7 @@ button {
   border-radius: 999px;
   color: var(--foreground);
   display: inline-flex;
-  font-size: 11px;
+  font-size: 14px;
   height: 20px;
   justify-content: center;
   min-width: 20px;
@@ -1701,7 +1613,7 @@ button {
 .customer-communication-summary > span {
   color: var(--muted);
   flex: 1 1 auto;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   min-width: 0;
   overflow: hidden;
@@ -1738,7 +1650,7 @@ button {
 
 .customer-communication-history p {
   color: var(--foreground);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
   margin: 0;
   white-space: pre-wrap;
@@ -1747,7 +1659,7 @@ button {
 .customer-communication-history span,
 .customer-communication-replies span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -1765,8 +1677,8 @@ button {
   border-radius: 999px;
   color: var(--brand);
   display: inline-flex;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   gap: 4px;
   max-width: 100%;
   min-height: 26px;
@@ -1826,10 +1738,10 @@ button {
 }
 
 .archive-list .icon-button {
-  height: 34px;
-  min-height: 34px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
-  width: 34px;
+  width: 44px;
 }
 
 .clickable-record-row {
@@ -1900,9 +1812,9 @@ button {
   border-radius: 999px;
   color: var(--muted);
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 800;
-  min-height: 30px;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
   padding: 5px 10px;
 }
 
@@ -1923,8 +1835,8 @@ button {
 
 .billing-status-filter button {
   flex: 0 0 auto;
-  font-size: 11px;
-  min-height: 26px;
+  font-size: 14px;
+  min-height: 44px;
   padding: 4px 8px;
 }
 
@@ -1994,8 +1906,8 @@ button {
 
 .job-row-meta-line > span {
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .series-summary-chips {
@@ -2013,8 +1925,8 @@ button {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.2;
   padding: 3px 6px;
   white-space: nowrap;
@@ -2055,22 +1967,22 @@ button {
 
 .series-week-report-list strong {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
   margin-right: auto;
 }
 
 .series-week-report-list span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .series-week-report-list .icon-button {
-  height: 30px;
+  height: 44px;
   margin-left: auto;
-  min-height: 30px;
-  width: 30px;
+  min-height: 44px;
+  width: 44px;
 }
 
 .series-occurrence-row {
@@ -2101,7 +2013,7 @@ button {
 
 .muted-line {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -2116,10 +2028,10 @@ button {
 }
 
 .job-row .row-actions .icon-button {
-  border-radius: 7px;
-  height: 30px;
-  min-height: 30px;
-  width: 30px;
+  border-radius: 8px;
+  height: 44px;
+  min-height: 44px;
+  width: 44px;
 }
 
 .job-row .row-actions .icon-button svg {
@@ -2142,13 +2054,12 @@ button {
   color: var(--muted);
   cursor: pointer;
   display: inline-flex;
-  font-size: 12px;
-  font-weight: 850;
+  font-size: 14px;
+  font-weight: 700;
   gap: 6px;
   justify-self: start;
   letter-spacing: 0;
   padding: 2px 0;
-  text-transform: uppercase;
 }
 
 .job-fold-toggle small {
@@ -2156,7 +2067,7 @@ button {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1;
   padding: 3px 6px;
 }
@@ -2168,8 +2079,8 @@ button {
 
 mark {
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   justify-self: start;
   padding: 6px 9px;
   white-space: nowrap;
@@ -2341,7 +2252,7 @@ mark.neutral {
 .dispatch-ongoing-panel > header span,
 .dispatch-ongoing-panel > header p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin: 0;
 }
 
@@ -2374,9 +2285,8 @@ mark.neutral {
 
 .dispatch-ongoing-main > span {
   color: var(--accent);
-  font-size: 10px;
-  font-weight: 850;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .dispatch-ongoing-main strong,
@@ -2388,7 +2298,7 @@ mark.neutral {
 
 .dispatch-ongoing-main small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .dispatch-ongoing-meta {
@@ -2401,17 +2311,17 @@ mark.neutral {
 .dispatch-ongoing-meta > span {
   color: var(--muted);
   display: grid;
-  font-size: 10px;
+  font-size: 14px;
   gap: 1px;
 }
 
 .dispatch-ongoing-meta > span strong {
   color: var(--foreground);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .dispatch-ongoing-meta .badge {
-  font-size: 10px;
+  font-size: 14px;
   justify-self: end;
   min-height: 20px;
   padding: 2px 6px;
@@ -2427,9 +2337,9 @@ mark.neutral {
 .dispatch-ongoing-controls select {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--foreground);
-  font-size: 11px;
+  font-size: 14px;
   min-height: 32px;
   min-width: 0;
   padding: 4px 6px;
@@ -2437,8 +2347,8 @@ mark.neutral {
 }
 
 .dispatch-ongoing-controls .icon-button {
-  min-height: 32px;
-  width: 32px;
+  min-height: 44px;
+  width: 44px;
 }
 
 .dispatch-undisposed-panel header {
@@ -2457,7 +2367,7 @@ mark.neutral {
 .dispatch-undisposed-panel header p,
 .dispatch-undisposed-list > p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin: 0;
 }
 
@@ -2491,7 +2401,7 @@ mark.neutral {
 .dispatch-day header span,
 .dispatch-day-jobs p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin: 0;
 }
 
@@ -2502,7 +2412,7 @@ mark.neutral {
   color: var(--foreground);
   cursor: grab;
   display: grid;
-  font-size: 13px;
+  font-size: 14px;
   gap: 3px;
   min-height: 88px;
   padding: 7px;
@@ -2534,9 +2444,8 @@ mark.neutral {
 
 .dispatch-job-main > span {
   color: var(--accent);
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .dispatch-job-main strong {
@@ -2547,14 +2456,14 @@ mark.neutral {
 
 .dispatch-job-main small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .dispatch-job-main .badge {
-  font-size: 10px;
+  font-size: 14px;
   justify-self: start;
   min-height: 20px;
   padding: 2px 6px;
@@ -2571,9 +2480,9 @@ mark.neutral {
 .dispatch-resource-picker select {
   background: var(--paper-soft);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--foreground);
-  font-size: 11px;
+  font-size: 14px;
   min-height: 26px;
   padding: 3px 5px;
   width: 100%;
@@ -2583,12 +2492,12 @@ mark.neutral {
   align-items: center;
   background: color-mix(in srgb, var(--accent) 8%, var(--paper));
   border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--brand);
   cursor: pointer;
   display: inline-flex;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   gap: 5px;
   justify-content: center;
   min-height: 26px;
@@ -2613,10 +2522,10 @@ mark.neutral {
   align-items: center;
   background: color-mix(in srgb, var(--accent), var(--paper) 88%);
   border: 1px solid color-mix(in srgb, var(--accent), var(--line) 68%);
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--foreground);
   display: inline-flex;
-  font-size: 10px;
+  font-size: 14px;
   gap: 3px;
   max-width: 100%;
   min-height: 22px;
@@ -2649,8 +2558,8 @@ mark.neutral {
 .dispatcher-day-head {
   background: var(--paper);
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   min-height: 44px;
   padding: 7px;
   position: sticky;
@@ -2701,7 +2610,7 @@ mark.neutral {
 }
 
 .dispatcher-person strong {
-  font-size: 13px;
+  font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -2709,7 +2618,7 @@ mark.neutral {
 
 .dispatcher-person span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .dispatcher-cell {
@@ -2733,7 +2642,7 @@ mark.neutral {
 .phone-card {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   box-shadow: var(--shadow);
   color: var(--ink);
   display: grid;
@@ -2814,19 +2723,19 @@ mark.neutral {
 }
 
 .field-job-picker > strong {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .field-job-picker .field-picker-toggle {
   background: transparent;
-  min-height: 34px;
+  min-height: 44px;
   padding: 4px 10px;
 }
 
 .field-job-picker .inline-count {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .field-job-picker button {
@@ -2914,10 +2823,10 @@ mark.neutral {
   color: var(--brand);
   cursor: pointer;
   display: inline-flex;
-  height: 38px;
+  height: 44px;
   justify-content: center;
   position: relative;
-  width: 38px;
+  width: 44px;
 }
 
 .task-photo-actions {
@@ -2933,11 +2842,11 @@ mark.neutral {
 
 .task-photo-button[data-tooltip]::after {
   background: var(--ink);
-  border-radius: 7px;
+  border-radius: 8px;
   bottom: calc(100% + 8px);
   color: var(--paper);
   content: attr(data-tooltip);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   max-width: 220px;
   opacity: 0;
@@ -2967,7 +2876,7 @@ mark.neutral {
 
 .service-task-list p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
 }
 
@@ -2995,14 +2904,14 @@ mark.neutral {
 }
 
 .field-day-picker span {
-  font-size: 13px;
-  font-weight: 900;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .field-day-picker small {
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .field-task-inputs {
@@ -3025,8 +2934,8 @@ mark.neutral {
 
 .field-task-inputs span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .field-task-inputs input,
@@ -3092,7 +3001,7 @@ mark.neutral {
 .captured-photo-card img {
   aspect-ratio: 4 / 3;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   height: 56px;
   object-fit: cover;
   width: 74px;
@@ -3103,7 +3012,7 @@ mark.neutral {
   aspect-ratio: 4 / 3;
   background: var(--paper-soft);
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--brand);
   display: grid;
   height: 56px;
@@ -3119,7 +3028,7 @@ mark.neutral {
 
 .captured-photo-card span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3128,7 +3037,7 @@ mark.neutral {
 .captured-photo-card small {
   color: var(--foreground);
   display: -webkit-box;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.25;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -3138,7 +3047,7 @@ mark.neutral {
 .captured-photo-card .photo-upload-status {
   color: var(--warning);
   display: block;
-  font-weight: 800;
+  font-weight: 700;
   -webkit-line-clamp: 1;
 }
 
@@ -3156,8 +3065,8 @@ mark.neutral {
 }
 
 .captured-photo-card .icon-button {
-  height: 34px;
-  width: 34px;
+  height: 44px;
+  width: 44px;
 }
 
 .trip-photo-grid {
@@ -3211,12 +3120,12 @@ mark.neutral {
 .tracking-map-mode button {
   background: transparent;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--muted);
   cursor: pointer;
-  font-size: 12px;
-  font-weight: 850;
-  min-height: 30px;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
   padding: 5px 10px;
 }
 
@@ -3242,8 +3151,8 @@ mark.neutral {
 
 .tracking-map-caption small {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3350,8 +3259,8 @@ mark.neutral {
   border-radius: 999px;
   color: var(--primary);
   display: inline-flex;
-  font-size: 13px;
-  font-weight: 900;
+  font-size: 14px;
+  font-weight: 700;
   height: 28px;
   justify-content: center;
   width: 28px;
@@ -3359,13 +3268,13 @@ mark.neutral {
 
 .trip-step-head strong {
   color: var(--foreground);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.2;
 }
 
 .trip-step-head small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   justify-self: end;
   line-height: 1.3;
@@ -3397,28 +3306,27 @@ mark.neutral {
 .trip-photo-actions .ghost-button {
   flex: 1 1 118px;
   justify-content: center;
-  min-height: 30px;
+  min-height: 44px;
   min-width: 0;
   padding: 6px 8px;
 }
 
 .trip-photo-capture > span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   letter-spacing: 0;
-  text-transform: uppercase;
 }
 
 .trip-photo-capture strong {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.2;
 }
 
 .trip-photo-capture img {
   aspect-ratio: 4 / 3;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   object-fit: cover;
   width: 100%;
 }
@@ -3426,7 +3334,7 @@ mark.neutral {
 .trip-photo-capture small {
   color: var(--muted);
   display: -webkit-box;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.25;
   overflow: hidden;
   -webkit-box-orient: vertical;
@@ -3443,14 +3351,14 @@ mark.neutral {
 .waypoint-photo-preview img {
   aspect-ratio: 4 / 3;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   object-fit: cover;
   width: 56px;
 }
 
 .waypoint-photo-preview small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3479,14 +3387,14 @@ mark.neutral {
 .receipt-photo-preview img {
   aspect-ratio: 4 / 3;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 8px;
   object-fit: cover;
   width: 72px;
 }
 
 .receipt-photo-preview small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3519,10 +3427,9 @@ mark.neutral {
 
 .photo-note-modal label span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   letter-spacing: 0;
-  text-transform: uppercase;
 }
 
 .photo-note-modal textarea {
@@ -3576,9 +3483,8 @@ mark.neutral {
 
 .service-master-category {
   color: var(--accent);
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .service-master-side,
@@ -3594,8 +3500,8 @@ mark.neutral {
 .service-master-price,
 .service-selection-price {
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .service-master-price {
@@ -3649,7 +3555,7 @@ mark.neutral {
 
 .logbook-summary strong {
   color: var(--foreground);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .logbook-list article {
@@ -3678,7 +3584,7 @@ mark.neutral {
 
 .logbook-table {
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.18;
   table-layout: fixed;
   width: 100%;
@@ -3741,10 +3647,9 @@ mark.neutral {
 .logbook-table th {
   background: var(--paper-soft);
   color: var(--muted);
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   letter-spacing: 0;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -3773,11 +3678,11 @@ mark.neutral {
 .logbook-table .logbook-route-cell strong {
   color: var(--muted);
   display: inline;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .logbook-table .number-cell {
-  font-weight: 800;
+  font-weight: 700;
   text-align: center;
   white-space: nowrap;
 }
@@ -3793,8 +3698,8 @@ mark.neutral {
 }
 
 .logbook-table .row-actions .icon-button {
-  min-height: 26px;
-  width: 26px;
+  min-height: 44px;
+  width: 44px;
 }
 
 .resource-document-list,
@@ -3872,14 +3777,14 @@ mark.neutral {
 .logbook-photo-grid img {
   aspect-ratio: 4 / 3;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   object-fit: cover;
   width: 100%;
 }
 
 .logbook-photo-grid figcaption {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3922,8 +3827,8 @@ mark.neutral {
 
 .daily-mail-times > span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .daily-mail-time-row {
@@ -3934,8 +3839,8 @@ mark.neutral {
 }
 
 .daily-mail-time-row .icon-button {
-  height: 40px;
-  width: 40px;
+  height: 44px;
+  width: 44px;
 }
 
 .daily-mail-times .compact-action {
@@ -3967,19 +3872,19 @@ mark.neutral {
 }
 
 .message-list strong {
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .message-list span,
 .message-list footer {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .message-list p,
 .portal-message-item p {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.35;
   margin: 0;
   white-space: pre-wrap;
@@ -4019,7 +3924,7 @@ mark.neutral {
 
 .message-actions > span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -4049,8 +3954,8 @@ mark.neutral {
   border: 1px solid var(--line);
   border-radius: 8px;
   color: var(--brand);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   overflow: hidden;
   padding: 8px 10px;
   text-decoration: none;
@@ -4072,7 +3977,7 @@ mark.neutral {
 }
 
 .message-detail-body p {
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.45;
   margin: 0;
   white-space: pre-wrap;
@@ -4141,8 +4046,8 @@ mark.neutral {
 
 .portal-message-replies span {
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .compact-form {
@@ -4171,7 +4076,7 @@ mark.neutral {
 }
 
 .address-gps-row .ghost-button {
-  min-height: 42px;
+  min-height: 44px;
   white-space: nowrap;
 }
 
@@ -4196,7 +4101,7 @@ mark.neutral {
 
 .line-discount-editor button {
   color: var(--brand);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .material-line-discount {
@@ -4219,7 +4124,7 @@ mark.neutral {
 .job-form-panel {
   background: color-mix(in srgb, var(--paper-soft), var(--paper) 28%);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   display: grid;
   gap: 12px;
   padding: 14px;
@@ -4292,8 +4197,8 @@ mark.neutral {
 
 .job-billing-compact span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .job-billing-compact .checkbox-line {
@@ -4355,7 +4260,7 @@ mark.neutral {
 
 .job-picker-list article > span {
   color: var(--muted);
-  font-weight: 800;
+  font-weight: 700;
   text-align: right;
 }
 
@@ -4433,7 +4338,7 @@ mark.neutral {
 }
 
 .material-position-main span {
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.3;
   margin-top: 3px;
   overflow: hidden;
@@ -4443,7 +4348,7 @@ mark.neutral {
 
 .material-stock-warning {
   color: var(--danger) !important;
-  font-weight: 850;
+  font-weight: 700;
 }
 
 .warning-action {
@@ -4482,8 +4387,8 @@ mark.neutral {
 
 .shopping-list-preview span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .inventory-unit-chip {
@@ -4499,13 +4404,13 @@ mark.neutral {
 
 .inventory-unit-chip span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .inventory-unit-chip strong {
   color: var(--foreground);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.2;
 }
 
@@ -4545,8 +4450,8 @@ mark.neutral {
 .inventory-reservation-panel .checkbox-line small,
 .inventory-reservation-panel article > span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .inventory-reservation-panel input[type="text"],
@@ -4565,19 +4470,19 @@ mark.neutral {
 }
 
 .material-position-quantity span {
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.1;
 }
 
 .material-position-quantity input {
-  font-size: 15px;
+  font-size: 16px;
   min-height: 32px;
   padding: 5px 8px;
   width: 74px;
 }
 
 .material-position-total {
-  font-size: 15px;
+  font-size: 16px;
   grid-area: total;
   justify-self: end;
   line-height: 32px;
@@ -4591,12 +4496,12 @@ mark.neutral {
   background: var(--paper);
   display: inline-flex !important;
   grid-area: remove;
-  height: 32px;
+  height: 44px;
   justify-self: end;
   justify-content: center;
-  min-height: 32px;
+  min-height: 44px;
   padding: 0;
-  width: 32px !important;
+  width: 44px !important;
 }
 
 .job-position-list .material-line-discount,
@@ -4619,7 +4524,7 @@ mark.neutral {
 .material-position-list .material-line-discount button,
 .material-position-list .material-line-discount input,
 .material-position-list .material-line-discount select {
-  font-size: 13px;
+  font-size: 14px;
   min-height: 28px;
   padding: 3px 8px;
   width: 100%;
@@ -4630,11 +4535,11 @@ mark.neutral {
 .material-position-list .material-line-discount .icon-button {
   align-items: center;
   display: inline-flex !important;
-  height: 28px;
+  height: 44px;
   justify-content: center;
-  min-height: 28px;
+  min-height: 44px;
   padding: 0;
-  width: 32px !important;
+  width: 44px !important;
 }
 
 .field-action-cell {
@@ -4673,10 +4578,10 @@ mark.neutral {
 }
 
 .global-discount-grid .icon-button {
-  height: 42px;
-  min-height: 42px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
-  width: 36px;
+  width: 44px;
 }
 
 .material-position-list .material-line-discount:has(> button:only-child) button {
@@ -4688,8 +4593,8 @@ mark.neutral {
 
 .service-catalog span {
   color: var(--accent);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .package-service-summary {
@@ -4735,7 +4640,7 @@ mark.neutral {
 .inventory-location-grid span,
 .material-inventory-history span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .material-inventory-history {
@@ -4763,8 +4668,8 @@ mark.neutral {
 
 .inventory-history-summary span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .inventory-history-summary strong {
@@ -4795,8 +4700,8 @@ mark.neutral {
 .inventory-change-log summary {
   color: var(--brand);
   cursor: pointer;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .inventory-change-log span {
@@ -4810,7 +4715,7 @@ mark.neutral {
 }
 
 .package-service-summary strong {
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .package-service-summary small {
@@ -4931,7 +4836,7 @@ mark.neutral {
 
 .section-heading strong {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .service-select-grid {
@@ -4968,7 +4873,7 @@ mark.neutral {
 .service-select-card small {
   color: var(--muted);
   display: block;
-  font-size: 12px;
+  font-size: 14px;
   margin-top: 3px;
 }
 
@@ -5022,9 +4927,9 @@ mark.neutral {
 .segmented-control button,
 .weekday-picker button {
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--muted);
-  min-height: 36px;
+  min-height: 44px;
 }
 
 .segmented-control button.active,
@@ -5047,7 +4952,7 @@ mark.neutral {
   display: flex;
   gap: 6px;
   justify-content: center;
-  min-height: 34px;
+  min-height: 44px;
   min-width: 118px;
   max-width: 100%;
   padding: 7px 14px;
@@ -5055,8 +4960,8 @@ mark.neutral {
   border-radius: 999px;
   background: var(--paper);
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -5077,7 +4982,7 @@ mark.neutral {
 .master-data-workspace .panel > .compact-form { padding: 0; border: 0; border-radius: 0; background: transparent; gap: 16px 24px; }
 .master-data-workspace .form-grid label { min-width: 0; }
 .master-data-workspace .mail-settings-help { min-width: 0; overflow-wrap: anywhere; }
-.master-data-workspace .form-grid :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="file"]) { min-width: 0; max-width: 100%; border-radius: 6px; }
+.master-data-workspace .form-grid :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="file"]) { min-width: 0; max-width: 100%; border-radius: 8px; }
 .master-data-workspace .panel > .form-grid > button.wide { justify-self: end; width: auto; max-width: 100%; min-height: 44px; }
 .master-data-workspace .panel-title > .row-actions { display: flex; flex-wrap: wrap; width: auto; }
 .master-data-workspace .panel-title > .row-actions > button { width: auto; flex: 0 1 auto; }
@@ -5139,7 +5044,7 @@ mark.neutral {
 .object-type-settings-head span,
 .object-type-name-grid span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -5182,8 +5087,8 @@ mark.neutral {
 .object-type-fields-editor summary {
   color: var(--brand);
   cursor: pointer;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .object-type-block-list {
@@ -5243,7 +5148,7 @@ mark.neutral {
 
 .object-type-field-row > span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -5280,7 +5185,7 @@ mark.neutral {
   align-items: center;
   display: inline-flex;
   justify-content: center;
-  min-height: 38px;
+  min-height: 44px;
 }
 
 .regulation-info-card,
@@ -5307,7 +5212,7 @@ mark.neutral {
 .regulation-inline span,
 .logbook-warning span {
   color: var(--muted, #6e6e73);
-  font-size: 0.82rem;
+  font-size: 14px;
 }
 
 .regulation-actions {
@@ -5368,7 +5273,7 @@ mark.neutral {
 .regulation-viewer-modal iframe {
   background: #fff;
   border: 1px solid var(--line, #d2d2d7);
-  border-radius: 6px;
+  border-radius: 8px;
   flex: 1;
   min-height: 58vh;
   width: 100%;
@@ -5377,7 +5282,7 @@ mark.neutral {
 .regulation-summary {
   background: #f5f8fc;
   border: 1px solid var(--line, #d2d2d7);
-  border-radius: 6px;
+  border-radius: 8px;
   display: grid;
   gap: 6px;
   padding: 10px 12px;
@@ -5406,7 +5311,7 @@ mark.neutral {
 .regulation-admin-list article {
   align-items: center;
   border: 1px solid var(--line, #d2d2d7);
-  border-radius: 6px;
+  border-radius: 8px;
   display: grid;
   gap: 10px;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -5421,7 +5326,7 @@ mark.neutral {
 .regulation-admin-list span,
 .regulation-admin-section > small {
   color: var(--muted, #6e6e73);
-  font-size: 0.82rem;
+  font-size: 14px;
 }
 
 @media (max-width: 760px) {
@@ -5531,10 +5436,9 @@ mark.neutral {
   background: var(--paper-soft);
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   position: sticky;
-  text-transform: uppercase;
   top: 0;
   z-index: 1;
 }
@@ -5566,7 +5470,7 @@ mark.neutral {
 
 .translation-file-panel code {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   white-space: normal;
 }
 
@@ -5637,9 +5541,9 @@ mark.neutral {
   border-radius: 8px;
   color: var(--brand);
   cursor: pointer;
-  font-size: 13px;
-  font-weight: 800;
-  min-height: 32px;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
   padding: 6px 10px;
 }
 
@@ -5677,11 +5581,10 @@ mark.neutral {
 .service-selection-list h3 {
   background: var(--paper-soft);
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   margin: 0;
   padding: 10px 12px;
-  text-transform: uppercase;
 }
 
 .service-selection-list label {
@@ -5713,10 +5616,9 @@ mark.neutral {
 
 .archive-section h3 {
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   margin: 0;
-  text-transform: uppercase;
 }
 
 .onboarding-backdrop {
@@ -5760,10 +5662,9 @@ mark.neutral {
 .onboarding-title-block p,
 .first-steps-head p {
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 850;
+  font-size: 14px;
+  font-weight: 700;
   margin: 0;
-  text-transform: uppercase;
 }
 
 .onboarding-brand {
@@ -5862,8 +5763,8 @@ mark.neutral {
 
 .onboarding-form-grid label > span:first-child {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .onboarding-form-grid label.wide {
@@ -5874,7 +5775,7 @@ mark.neutral {
 .onboarding-form-grid select {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--foreground);
   font: inherit;
   min-height: 48px;
@@ -5939,7 +5840,7 @@ mark.neutral {
   align-items: center;
   background: color-mix(in srgb, var(--success) 10%, var(--paper));
   border: 1px solid color-mix(in srgb, var(--success) 35%, var(--line));
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--foreground) !important;
   display: flex;
   gap: 8px;
@@ -6011,13 +5912,13 @@ mark.neutral {
 }
 
 .first-steps-head h3 {
-  font-size: 17px;
+  font-size: 16px;
   margin: 0;
 }
 
 .first-steps-head span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .first-steps-items {
@@ -6030,7 +5931,7 @@ mark.neutral {
   align-items: center;
   color: var(--muted);
   display: inline-flex;
-  font-size: 12px;
+  font-size: 14px;
   gap: 6px;
 }
 
@@ -6052,7 +5953,7 @@ mark.neutral {
 
 .context-help-banner p {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
 }
 
@@ -6075,7 +5976,7 @@ mark.neutral {
   }
 
   .onboarding-header .ghost-button {
-    min-height: 42px;
+    min-height: 44px;
     padding-inline: 10px;
   }
 
@@ -6203,11 +6104,11 @@ mark.neutral {
 
 .object-file dt {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .object-file dd {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   margin: 0;
 }
@@ -6238,7 +6139,7 @@ mark.neutral {
 
 .history-list .history-group-toggle {
   background: var(--paper);
-  font-weight: 800;
+  font-weight: 700;
   min-height: 44px;
 }
 
@@ -6268,7 +6169,7 @@ mark.neutral {
 .history-detail span,
 .send-status {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .history-list p {
@@ -6278,7 +6179,7 @@ mark.neutral {
 
 .address-group-title {
   color: var(--ink);
-  font-size: 13px;
+  font-size: 14px;
   margin-top: 4px;
 }
 
@@ -6340,15 +6241,14 @@ mark.neutral {
 }
 
 .customer-report-head h3 {
-  font-size: 21px;
+  font-size: 20px;
   margin: 0;
 }
 
 .customer-report-head span {
   color: var(--accent);
-  font-size: 11px;
-  font-weight: 850;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .customer-report-logo {
@@ -6361,7 +6261,7 @@ mark.neutral {
 .customer-report-head small {
   color: var(--muted);
   display: block;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   margin-top: 2px;
 }
@@ -6385,19 +6285,18 @@ mark.neutral {
 
 .report-hero > div:last-child > span:first-child {
   color: var(--accent);
-  font-size: 11px;
-  font-weight: 850;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .report-hero strong {
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .report-hero span,
 .report-hero small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -6448,7 +6347,7 @@ mark.neutral {
 .report-info-grid strong,
 .report-summary-grid strong {
   color: var(--ink);
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .report-info-grid dl,
@@ -6464,19 +6363,19 @@ mark.neutral {
 
 .report-info-grid dt {
   color: var(--muted);
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .report-info-grid dd {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   margin: 0;
 }
 
 .report-summary-grid p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.35;
   margin: 0;
 }
@@ -6518,14 +6417,14 @@ mark.neutral {
 
 .report-task-list article > div:first-child span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   grid-column: 2;
 }
 
 .report-task-list p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin: 0;
 }
 
@@ -6562,7 +6461,7 @@ mark.neutral {
   color: var(--muted);
   display: flex;
   gap: 6px;
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
   justify-content: space-between;
   line-height: 1.25;
@@ -6572,7 +6471,7 @@ mark.neutral {
 .report-point-photos figcaption a,
 .report-photo-summary figcaption a {
   color: var(--accent);
-  font-weight: 900;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -6611,8 +6510,8 @@ mark.neutral {
   color: var(--muted);
   display: flex;
   gap: 6px;
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   justify-content: space-between;
   line-height: 1.25;
   padding: 4px 5px;
@@ -6632,7 +6531,7 @@ mark.neutral {
   border-radius: 999px;
   color: var(--muted);
   display: inline-flex;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   gap: 5px;
   padding: 4px 7px;
@@ -6678,7 +6577,7 @@ mark.neutral {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   padding: 4px 7px;
   text-decoration: none;
@@ -6725,8 +6624,8 @@ mark.neutral {
 
 .standard-trip-controls label > span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .standard-trip-controls input,
@@ -6752,8 +6651,8 @@ mark.neutral {
 
 .waypoint-editor-head span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .waypoint-row-wrap {
@@ -6763,7 +6662,7 @@ mark.neutral {
 
 .waypoint-row-wrap > small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   overflow: hidden;
   padding-left: 2px;
   text-overflow: ellipsis;
@@ -6832,7 +6731,7 @@ mark.neutral {
 .report-documents span {
   color: var(--muted);
   display: block;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   padding: 6px;
 }
@@ -6848,8 +6747,8 @@ mark.neutral {
   color: var(--muted);
   display: flex;
   flex-wrap: wrap;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   gap: 5px 14px;
   padding-top: 8px;
 }
@@ -6864,14 +6763,14 @@ mark.neutral {
   border-radius: 8px;
   display: grid;
   gap: 4px;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0;
   padding: 10px 12px;
 }
 
 .send-status span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -6882,8 +6781,8 @@ mark.neutral {
 
 .report-comment-editor span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 850;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .report-comment-editor textarea {
@@ -6911,7 +6810,7 @@ mark.neutral {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   padding: 6px 9px;
 }
@@ -6967,15 +6866,15 @@ dialog.trip-dialog {
 dialog.trip-dialog:not([open]) { display: none; }
 dialog.service-list-dialog { width: min(1180px, calc(100vw - 24px)); max-width: calc(100vw - 24px); max-height: calc(100dvh - 32px); padding: 20px; overflow: auto; }
 .service-list-heading, .service-list-footer, .service-list-selection { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.service-list-heading h2 { font-size: 22px; margin: 0; }
+.service-list-heading h2 { font-size: 20px; margin: 0; }
 .service-list-heading p { margin: 6px 0 16px; overflow-wrap: anywhere; }
 .service-list-filters { display: grid; grid-template-columns: 1fr 1fr 2fr 1fr 1.4fr; gap: 12px; margin: 12px 0 16px; }
-.service-list-filters label { display: grid; gap: 5px; font-size: 13px; min-width: 0; }
-.service-list-filters input, .service-list-filters select { width: 100%; min-width: 0; min-height: 40px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--foreground); font: inherit; }
+.service-list-filters label { display: grid; gap: 5px; font-size: 14px; min-width: 0; }
+.service-list-filters input, .service-list-filters select { width: 100%; min-width: 0; min-height: 40px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--foreground); font: inherit; }
 .service-list-selection { margin-bottom: 12px; }
 .service-list-selection label { display: flex; align-items: center; gap: 8px; }
 .service-list-table-wrap { overflow-x: auto; }
-.service-list-table { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 13px; }
+.service-list-table { border-collapse: collapse; width: 100%; min-width: 820px; font-size: 14px; }
 .service-list-table th, .service-list-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .service-list-table th { background: var(--paper-soft); }
 .service-list-table td:nth-child(4) { width: 45%; overflow-wrap: anywhere; }
@@ -7132,14 +7031,14 @@ dialog.trip-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 
 .unlock-report-body p {
   color: var(--foreground);
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
   margin: 0;
 }
 
 .unlock-report-body > span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
 }
 
@@ -7150,8 +7049,8 @@ dialog.trip-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 
 .unlock-report-body label span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .unlock-report-body input {
@@ -7205,9 +7104,8 @@ dialog.trip-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 
 .field-current-status span {
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 900;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .field-current-status strong {
@@ -7261,7 +7159,7 @@ dialog.trip-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 
 .status-choice-button span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.25;
 }
 
@@ -7289,9 +7187,9 @@ dialog.trip-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 
 .resource-editor-modal .modal-header-actions .ghost-button,
 .resource-editor-modal .modal-header-actions .primary-button {
-  font-size: 13px;
+  font-size: 14px;
   gap: 6px;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0 10px;
 }
 
@@ -7375,13 +7273,13 @@ dialog.trip-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 }
 
 .resource-corner-actions .icon-button {
-  min-height: 28px;
-  width: 28px;
+  min-height: 44px;
+  width: 44px;
 }
 
 .resource-corner-gallery small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -7449,7 +7347,7 @@ dialog.trip-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 .resource-editor-grid select,
 .resource-editor-grid textarea {
   box-sizing: border-box;
-  font-size: 13px;
+  font-size: 14px;
   height: 36px;
   min-height: 36px;
   padding: 6px 8px;
@@ -7541,15 +7439,15 @@ dialog.trip-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 
 .send-preview-grid span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .send-preview-grid strong,
 .send-preview-grid pre {
   color: var(--foreground);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0;
   white-space: pre-wrap;
 }
@@ -7589,8 +7487,8 @@ dialog.trip-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 
 .customer-message-compose span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .customer-message-compose input,
@@ -7664,18 +7562,18 @@ dialog.trip-dialog::backdrop { background: rgb(0 0 0 / 45%); }
   border-radius: 8px;
   color: var(--brand);
   display: flex;
-  height: 40px;
+  height: 44px;
   justify-content: center;
-  width: 40px;
+  width: 44px;
 }
 
 .modal-header-actions .ghost-button {
-  height: 40px;
+  height: 44px;
   width: auto;
 }
 
 .modal-header-actions .primary-button {
-  height: 40px;
+  height: 44px;
   width: auto;
 }
 
@@ -7703,8 +7601,8 @@ dialog.trip-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 
 .form-grid span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .form-grid h3 {
@@ -7766,8 +7664,8 @@ label.checkbox-line input[type="checkbox"] {
 .form-grid label.checkbox-line span,
 label.checkbox-line span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.2;
   text-transform: none;
   white-space: nowrap;
@@ -7814,7 +7712,7 @@ label.checkbox-line span {
 .attachment-section-head span,
 .empty-attachment {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .attachment-upload {
@@ -7971,19 +7869,18 @@ button.media-thumb {
 
 .document-preview-meta span {
   color: var(--accent);
-  font-size: 12px;
-  font-weight: 850;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .document-preview-meta strong {
-  font-size: 18px;
+  font-size: 20px;
 }
 
 .document-preview-meta small,
 .document-preview-placeholder span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -8268,8 +8165,8 @@ button.media-thumb {
 
 .portal-master-data span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .portal-master-data strong {
@@ -8330,7 +8227,7 @@ button.media-thumb {
 .compact-list small {
   color: var(--muted);
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -8377,13 +8274,13 @@ button.media-thumb {
 
 .inventory-summary-grid strong,
 .inventory-summary-card strong {
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .inventory-summary-grid span,
 .inventory-summary-card span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -8495,7 +8392,7 @@ button.media-thumb {
 .inventory-location-list span,
 .inventory-location-list small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -8525,7 +8422,7 @@ button.media-thumb {
 
 .inventory-receipt-note span {
   color: var(--foreground);
-  font-weight: 800;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -8538,14 +8435,14 @@ button.media-thumb {
   border-radius: 8px;
   display: grid;
   gap: 2px;
-  min-height: 42px;
+  min-height: 44px;
   padding: 8px 10px;
 }
 
 .inventory-tax-summary span {
   color: var(--muted);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .portal-object-detail {
@@ -8594,15 +8491,14 @@ button.media-thumb {
 .portal-object-detail dt,
 .portal-object-detail-sections strong {
   color: var(--muted);
-  font-size: 11px;
-  font-weight: 850;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .portal-object-detail dd,
 .portal-object-detail-sections span {
   color: var(--foreground);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   margin: 0;
 }
@@ -8624,8 +8520,8 @@ button.media-thumb {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   padding: 4px 8px;
 }
 
@@ -8701,13 +8597,13 @@ button.media-thumb {
 }
 
 .customer-preference-card strong {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.2;
 }
 
 .customer-preference-card > div span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.3;
 }
 
@@ -8744,7 +8640,7 @@ button.media-thumb {
 
 .customer-mail-text-hint {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 14px;
   margin: 0;
 }
 
@@ -8757,29 +8653,6 @@ button.media-thumb {
   .app:has(> .sidebar) {
     grid-template-rows: auto minmax(0, 1fr);
   }
-
-  .sidebar {
-    gap: 8px;
-    height: auto;
-    min-width: 0;
-    overflow: visible;
-    padding: max(10px, env(safe-area-inset-top)) 12px 10px;
-    position: static;
-  }
-
-  .sidebar .brand { min-height: 32px; }
-  .sidebar .brand img { max-height: 32px; max-width: min(280px, 100%); width: auto; }
-  .sidebar nav {
-    display: flex;
-    gap: 6px;
-    min-width: 0;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .sidebar nav button { flex: 0 0 auto; min-height: 44px; padding: 0 12px; white-space: nowrap; }
-  .sidebar nav .personal-nav-entry { flex: 0 0 auto; }
-  .sidebar .version { display: none; }
 
   .object-file {
     position: static;
@@ -8939,7 +8812,7 @@ button.media-thumb {
   }
 
   .quick-trip-modal .trip-step-head span {
-    font-size: 12px;
+    font-size: 14px;
     height: 24px;
     width: 24px;
   }
@@ -9091,7 +8964,7 @@ button.media-thumb {
 
   .quick-trip-modal .waypoint-row .icon-button,
   .quick-trip-modal .waypoint-photo-button {
-    min-height: 42px;
+    min-height: 44px;
     width: 100%;
   }
 
@@ -9100,7 +8973,7 @@ button.media-thumb {
   }
 
   .quick-trip-modal .standard-trip-controls .icon-button {
-    min-height: 42px;
+    min-height: 44px;
     width: 100%;
   }
 
@@ -9109,7 +8982,7 @@ button.media-thumb {
   }
 
   .quick-trip-modal .standard-trip-controls .icon-button {
-    min-height: 42px;
+    min-height: 44px;
     width: 100%;
   }
 
@@ -9539,7 +9412,7 @@ button.media-thumb {
   align-items: center;
   display: inline-flex;
   justify-content: center;
-  min-height: 38px;
+  min-height: 44px;
 }
 
 /* iPhone / compact mobile optimization for the vehicle logbook */
@@ -9640,7 +9513,7 @@ button.media-thumb {
 
   .resource-modal-logbook .waypoint-editor-head .ghost-button {
     flex: 0 0 auto;
-    min-height: 40px;
+    min-height: 44px;
     width: auto;
   }
 
@@ -9750,51 +9623,6 @@ button.media-thumb {
   }
 
   /* Compact app-like navigation instead of a tall desktop sidebar. */
-  .sidebar {
-    gap: 8px;
-    height: auto;
-    overflow: visible;
-    padding: max(8px, env(safe-area-inset-top)) 8px 8px;
-    position: sticky;
-    top: 0;
-    z-index: 50;
-  }
-
-  .brand {
-    min-height: 34px;
-    padding: 0 4px;
-  }
-
-  .brand img {
-    max-height: 26px;
-    max-width: 190px;
-    width: auto;
-  }
-
-  .sidebar nav {
-    display: flex;
-    gap: 6px;
-    margin: 0 -8px;
-    overflow-x: auto;
-    padding: 0 8px 4px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .sidebar nav::-webkit-scrollbar {
-    display: none;
-  }
-
-  .sidebar nav button {
-    flex: 0 0 auto;
-    min-height: 42px;
-    padding: 0 12px;
-    white-space: nowrap;
-  }
-
-  .version {
-    display: none;
-  }
 
   .workspace {
     gap: 8px;
@@ -9817,7 +9645,7 @@ button.media-thumb {
   }
 
   .topbar span {
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.35;
     margin-top: 4px;
   }
@@ -9880,7 +9708,7 @@ button.media-thumb {
 
   .panel,
   .quickbar button {
-    border-radius: 10px;
+    border-radius: 8px;
   }
 
   .panel {
@@ -9922,7 +9750,7 @@ button.media-thumb {
   }
 
   .quickbar span {
-    font-size: 12px;
+    font-size: 14px;
     line-height: 1.2;
   }
 
@@ -10171,12 +9999,6 @@ button.media-thumb {
   }
 
   /* Make the horizontal app navigation lighter and less desktop-like. */
-  .sidebar nav button {
-    font-size: 14px;
-    min-height: 40px;
-    padding-left: 10px;
-    padding-right: 10px;
-  }
 }
 
 @media (max-width: 380px) {
@@ -10197,112 +10019,8 @@ button.media-thumb {
 
 /* iPhone structural layout fix – 2026-09-20
    Uses dedicated classes so older generic toolbar/panel rules cannot rearrange these controls. */
-.app-toolbar-actions {
-  align-items: center;
-  display: flex;
-  gap: 8px;
-}
-
-.app-toolbar-time { white-space: nowrap; }
-@media (max-width: 600px) {
-  .topbar .app-toolbar .app-toolbar-actions {
-    grid-template-columns: minmax(64px, .8fr) minmax(80px, 1.2fr) 44px 44px 42px;
-  }
-  .topbar .app-toolbar-actions > .app-toolbar-time {
-    grid-column: auto !important;
-    grid-row: auto !important;
-    min-height: 44px;
-    justify-content: center;
-    padding: 8px !important;
-  }
-  .app-toolbar-time > span { display: none; }
-  .topbar .app-toolbar .app-toolbar-refresh { font-size: 0; gap: 0; }
-  .topbar .app-toolbar-actions svg { flex-shrink: 0; }
-}
-@media (max-width: 360px) {
-  .topbar .app-toolbar .app-toolbar-actions {
-    grid-template-columns: minmax(48px, 1fr) minmax(58px, 1fr) 44px 44px 42px;
-    gap: 5px;
-  }
-  .topbar .app-toolbar .app-toolbar-refresh { font-size: 0; gap: 0; }
-}
 
 @media (max-width: 600px) {
-  .topbar .app-toolbar {
-    display: grid !important;
-    gap: 8px !important;
-    grid-template-columns: minmax(0, 1fr) !important;
-    width: 100% !important;
-  }
-
-  .topbar .app-toolbar-search {
-    grid-column: 1 !important;
-    grid-row: auto !important;
-    min-width: 0 !important;
-    width: 100% !important;
-  }
-
-  .topbar .app-toolbar-actions {
-    align-items: stretch;
-    display: grid !important;
-    gap: 7px;
-    grid-column: 1;
-    grid-template-columns: minmax(72px, 0.8fr) minmax(78px, 0.9fr) minmax(112px, 1.25fr) 44px;
-    min-width: 0;
-    width: 100%;
-  }
-
-  .topbar .app-toolbar-actions > * {
-    box-sizing: border-box;
-    flex: none !important;
-    grid-column: auto !important;
-    grid-row: auto !important;
-    margin: 0 !important;
-    max-width: 100%;
-    min-width: 0 !important;
-    width: 100% !important;
-  }
-
-  .topbar .app-toolbar-language,
-  .topbar .app-toolbar-trip,
-  .topbar .app-toolbar-refresh,
-  .topbar .app-toolbar-theme,
-  .topbar .app-toolbar-logout {
-    height: 44px !important;
-    min-height: 44px !important;
-  }
-
-  .topbar .app-toolbar-language,
-  .topbar .app-toolbar-trip,
-  .topbar .app-toolbar-refresh {
-    justify-content: center;
-    padding-left: 7px !important;
-    padding-right: 7px !important;
-  }
-
-  .topbar .app-toolbar-language select {
-    min-width: 0;
-    width: 100%;
-  }
-
-  .topbar .app-toolbar-theme {
-    padding: 0 !important;
-    width: 44px !important;
-  }
-
-  .topbar .app-toolbar-logout {
-    grid-column: 1 / -1 !important;
-    justify-content: center;
-  }
-
-  .topbar .app-toolbar-notice {
-    grid-column: 1 !important;
-    grid-row: auto !important;
-    margin: 0 !important;
-    max-width: none !important;
-    text-align: left !important;
-    width: 100% !important;
-  }
 
   /* Force the inventory heading to a real vertical mobile layout. */
   .inventory-page > .inventory-panel-title {
@@ -10352,21 +10070,6 @@ button.media-thumb {
 }
 
 @media (max-width: 390px) {
-  .topbar .app-toolbar-actions {
-    grid-template-columns: minmax(64px, 0.75fr) minmax(68px, 0.8fr) minmax(104px, 1.2fr) 42px;
-    gap: 6px;
-  }
-
-  .topbar .app-toolbar-theme {
-    width: 42px !important;
-  }
-
-  .topbar .app-toolbar-language,
-  .topbar .app-toolbar-trip,
-  .topbar .app-toolbar-refresh {
-    font-size: 13px;
-    gap: 5px;
-  }
 
   .inventory-page > .inventory-panel-title > .row-actions {
     grid-template-columns: minmax(0, 1fr) !important;
@@ -10590,7 +10293,7 @@ button.media-thumb {
 }
 .customer-overview-secondary-actions .customer-overview-action {
   color: var(--foreground);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   min-height: 44px;
   max-width: 100%;
@@ -10655,7 +10358,7 @@ button.media-thumb {
 .customer-table-list .customer-communication-summary > span {
   color: var(--muted);
   flex: 1 1 auto;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   min-width: 0;
   overflow: hidden;
@@ -10692,7 +10395,7 @@ button.media-thumb {
 /* Laufender Consulting-Auftrag */
 .job-consulting-compact {
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 14px 16px;
   display: grid;
   gap: 12px;
@@ -10742,7 +10445,7 @@ button.media-thumb {
   flex-wrap: wrap;
   gap: 8px 16px;
   margin-top: 5px;
-  font-size: 0.86rem;
+  font-size: 14px;
 }
 
 .consulting-action-strip {
@@ -10770,7 +10473,7 @@ button.media-thumb {
   align-items: center;
   background: color-mix(in srgb, var(--paper-soft) 78%, var(--paper));
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   display: inline-flex;
   flex: 0 0 auto;
   font-weight: 700;
@@ -10793,7 +10496,7 @@ button.media-thumb {
   width: max-content;
   max-width: 100%;
   justify-content: center;
-  min-height: 34px;
+  min-height: 44px;
   padding: 6px 12px;
 }
 
@@ -10801,7 +10504,7 @@ button.media-thumb {
 .consulting-bill-button {
   flex: 0 0 auto !important;
   justify-content: center;
-  min-height: 34px;
+  min-height: 44px;
   max-width: none;
   padding-inline: 14px;
   white-space: nowrap;
@@ -10813,8 +10516,8 @@ button.media-thumb {
   flex: 0 0 auto !important;
   width: max-content !important;
   max-width: 100%;
-  min-height: 32px;
-  font-size: 0.82rem;
+  min-height: 44px;
+  font-size: 14px;
   padding: 6px 10px;
 }
 
@@ -10838,7 +10541,7 @@ button.media-thumb {
 
 .consulting-entry-subtitle {
   color: var(--muted);
-  font-size: 0.96rem;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
 }
@@ -10863,9 +10566,8 @@ button.media-thumb {
 .consulting-entry-grid label > span,
 .consulting-entry-description-field > span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .consulting-entry-grid input,
@@ -10898,13 +10600,13 @@ button.media-thumb {
 
 .consulting-entry-helper span {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .consulting-entry-helper strong {
   color: var(--foreground);
-  font-size: 1rem;
+  font-size: 16px;
 }
 
 .consulting-entry-description-field textarea {
@@ -10932,9 +10634,8 @@ button.media-thumb {
 
 .consulting-billing-controls > label:first-child > span {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .consulting-billing-controls input[type="date"] {
@@ -11085,9 +10786,9 @@ button.media-thumb {
   gap: 12px;
   align-items: center;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: color-mix(in srgb, var(--panel) 94%, var(--line) 6%);
-  font-size: 0.88rem;
+  font-size: 14px;
 }
 
 .consulting-entry-description {
@@ -11110,14 +10811,14 @@ button.media-thumb {
 .customer-condition-row > .wide { grid-column: 1 / -1; }
 .customer-condition-create { padding-block: 12px; border-block: 1px solid var(--line); }
 .customer-file-overview { min-width: 0; width: 100%; max-width: 100%; grid-column: 1 / -1; }
-.customer-download-progress { display: grid; gap: 8px; padding: 12px; margin-block: 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper-soft); overflow-wrap: anywhere; }
+.customer-download-progress { display: grid; gap: 8px; padding: 12px; margin-block: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper-soft); overflow-wrap: anywhere; }
 .customer-download-progress progress { width: 100%; height: 10px; accent-color: var(--brand); }
 .customer-file-overview :is(label, select, .row-actions, .panel-title) { min-width: 0; max-width: 100%; }
 .customer-file-overview > .panel-title { flex-wrap: wrap; gap: 12px; }
 .customer-file-overview .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .customer-file-filters { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(180px, 1fr) auto; align-items: end; gap: 12px; margin-block: 12px; }
 .customer-file-filters > label:not(.checkbox-line) { display: grid; gap: 5px; }
-.customer-file-filters select { width: 100%; border: 1px solid var(--line); border-radius: 6px; background-color: var(--paper-soft); color: var(--foreground); }
+.customer-file-filters select { width: 100%; border: 1px solid var(--line); border-radius: 8px; background-color: var(--paper-soft); color: var(--foreground); }
 .customer-file-group { padding-block: 12px; border-top: 2px solid var(--line); }
 .customer-file-group h4 { margin: 0 0 12px; overflow-wrap: anywhere; }
 .customer-file-category { margin-bottom: 12px; }
@@ -11126,10 +10827,10 @@ button.media-thumb {
 .customer-file-select { display: flex !important; flex-direction: row !important; align-items: center; gap: 12px; width: 100%; padding: 0; border: 0; background: transparent; }
 .customer-file-select input[type="checkbox"] { flex: 0 0 18px; width: 18px !important; height: 18px !important; min-height: 0 !important; padding: 0 !important; margin: 0; }
 .customer-file-name { display: grid; gap: 4px; min-width: 0; white-space: normal; overflow-wrap: anywhere; font-size: 14px; font-weight: 600; }
-.customer-file-name small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.customer-file-name small { font-size: 14px; font-weight: 400; color: var(--muted); }
 .customer-file-row .customer-file-title { color: var(--foreground); font-size: 14px; font-weight: 600; line-height: 1.3; white-space: normal; }
-.customer-file-row time { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.customer-file-group h4 span { color: var(--muted); font-size: 13px; font-weight: 400; }
+.customer-file-row time { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.customer-file-group h4 span { color: var(--muted); font-size: 14px; font-weight: 400; }
 .customer-editor-workspace { min-width: 0; max-width: 100%; }
 .customer-editor-header { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
 .customer-editor-header h2 { margin-block: 16px 0; }
@@ -11161,9 +10862,9 @@ button.media-thumb {
 }
 
 .consulting-entry-history-row > .icon-button {
-  height: 30px;
-  min-height: 30px;
-  width: 30px;
+  height: 44px;
+  min-height: 44px;
+  width: 44px;
 }
 
 @media (max-width: 700px) {
@@ -11210,7 +10911,7 @@ button.media-thumb {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 1.2rem;
+  font-size: 20px;
 }
 
 .auth-panel {
@@ -11306,12 +11007,11 @@ dialog.sync-confirm-dialog { width: min(520px, calc(100vw - 24px)); max-width: c
 .sync-conflict-entry input { width: 20px; height: 20px; }
 .sync-conflict-entry dd { margin: 0; overflow-wrap: anywhere; }
 .device-photo-save { margin: 12px 0; padding: 12px 0; border-block: 1px solid var(--line); }
-.device-photo-save p { font-size: 13px; text-transform: none; }
+.device-photo-save p { font-size: 14px; text-transform: none; }
 .device-photo-save-row { display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px; align-items: center; gap: 8px; margin: 8px 0; }
 .device-photo-save-row span { overflow-wrap: anywhere; }
 @media (max-width: 780px) {
   .app { display: flex; flex-direction: column; }
-  .sidebar { flex: 0 0 auto; position: relative; }
   .workspace {
     --header-gutter-start: max(10px, env(safe-area-inset-left));
     --header-gutter-end: max(10px, env(safe-area-inset-right));
@@ -11361,10 +11061,10 @@ dialog.sync-confirm-dialog { width: min(520px, calc(100vw - 24px)); max-width: c
   border-bottom: 1px solid var(--line);
 }
 
-.trip-page > header h2 { font-size: 22px; line-height: 1.25; margin: 0; }
-.trip-page > header p { color: var(--muted); margin: 0 0 4px; font-size: 12px; }
+.trip-page > header h2 { font-size: 20px; line-height: 1.25; margin: 0; }
+.trip-page > header p { color: var(--muted); margin: 0 0 4px; font-size: 14px; }
 .trip-page > header button { min-height: 44px; }
-.trip-page > header button:not(.ghost-button) { min-width: 44px; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; color: var(--brand); }
+.trip-page > header button:not(.ghost-button) { min-width: 44px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; color: var(--brand); }
 .trip-page .modal-header-actions { display: flex; flex-wrap: wrap; width: auto; gap: 8px; }
 .trip-page .logbook-entry-editor { border: 0; border-radius: 0; background: transparent; padding: 0; gap: 10px 16px; }
 .trip-page .logbook-entry-editor textarea { min-height: 72px; }
@@ -11391,12 +11091,6 @@ dialog.sync-confirm-dialog { width: min(520px, calc(100vw - 24px)); max-width: c
 .resource-editor-workspace:has(.logbook-entry-page) > header span { color: var(--muted); font-size: 14px; }
 
 @media (max-width: 780px) {
-  .app:has(.trip-page) .sidebar { padding-top: 8px; padding-bottom: 8px; gap: 8px; }
-  .app:has(.trip-page) .sidebar .brand,
-  .app:has(.trip-page) .topbar > div:first-child,
-  .app:has(.trip-page) .app-toolbar-search,
-  .app:has(.trip-page) .app-toolbar-actions > button:last-child { display: none; }
-  .app:has(.trip-page) .topbar { padding-bottom: 6px; gap: 6px; }
   .trip-logbook-link > span { display: none; }
   .trip-page .trip-logbook-link { width: 44px; min-width: 44px; padding: 8px; }
   .trip-page > header { align-items: flex-start; gap: 8px; }
@@ -11423,7 +11117,7 @@ dialog.sync-confirm-dialog { width: min(520px, calc(100vw - 24px)); max-width: c
   .resource-modal-logbook .logbook-table tbody { display: block; }
   .resource-modal-logbook .logbook-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; padding: 16px 0; border-bottom: 1px solid var(--line); }
   .resource-modal-logbook .logbook-table td:nth-child(n) { display: block; width: auto; min-width: 0; padding: 0; border: 0; font-size: 16px; line-height: 1.4; text-align: left; white-space: normal; overflow-wrap: anywhere; }
-  .resource-modal-logbook .logbook-table td::before { content: attr(data-label); display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .resource-modal-logbook .logbook-table td::before { content: attr(data-label); display: block; font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
   .resource-modal-logbook .logbook-table td:nth-child(4),
   .resource-modal-logbook .logbook-table td:nth-child(7),
   .resource-modal-logbook .logbook-table td:nth-child(8),
@@ -11438,7 +11132,7 @@ dialog.sync-confirm-dialog { width: min(520px, calc(100vw - 24px)); max-width: c
 .object-type-groups { display: grid; gap: 24px; min-width: 0; }
 .object-type-group { min-width: 0; }
 .object-type-group-heading { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 16px; }
-.object-type-group-heading small { color: var(--muted, #6e6e73); font-size: 13px; font-weight: 500; }
+.object-type-group-heading small { color: var(--muted, #6e6e73); font-size: 14px; font-weight: 400; }
 
 .report-detail-modal > .report-detail-header {
   display: grid;
@@ -11459,37 +11153,8 @@ dialog.sync-confirm-dialog { width: min(520px, calc(100vw - 24px)); max-width: c
 }
 .report-record-actions > button svg { width: 22px; height: 22px; }
 .job-row > .job-row-main, .job-row > .job-row-meta { grid-row: auto; }
-.job-row { --communication-action-size: 32px; --communication-icon-size: 16px; }
-.job-row-meta { align-self: end; grid-template-rows: auto auto; min-width: 0; gap: 8px; }
-.job-row .row-actions { align-self: start; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 32px; }
-.job-row .row-actions > .icon-button {
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  min-height: 32px;
-  padding: 0;
-  border-radius: 8px;
-  background: var(--paper);
-}
-.job-row .row-actions > .icon-button:not(.danger) { color: var(--brand); }
-.job-row .row-actions > .icon-button svg { width: 16px; height: 16px; }
-.job-row .row-actions [role="group"] > :is(button, a) { min-height: 32px; }
-.job-row .consulting-primary-actions > button,
-.job-row .consulting-history-toggle.compact,
-:root .job-row button.consulting-entry-button {
-  box-sizing: border-box;
-  height: 32px;
-  min-height: 32px;
-  max-width: 100%;
-  padding: 6px 10px;
-  font-size: 0.82rem;
-  line-height: 18px;
-  white-space: nowrap;
-}
-.job-row .consulting-entry-button svg { width: 16px; height: 16px; }
-.job-row .consulting-action-strip { flex-direction: row; align-items: center; gap: 8px; }
-.job-row .consulting-history-toggle.compact { width: max-content; max-width: 100%; justify-content: flex-start; }
-.job-row .consulting-primary-actions { display: contents; }
+.job-row-meta { align-self: center; grid-template-rows: auto auto; min-width: 0; gap: 8px; }
+.job-row .row-actions { align-items: center; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 1180px) {
   .job-row > .job-row-main, .job-row > .job-row-meta { grid-column: 1 / -1; }
   .job-row-meta { justify-items: start; }
@@ -11544,22 +11209,22 @@ dialog.sync-confirm-dialog { width: min(520px, calc(100vw - 24px)); max-width: c
 .billing-ledger-tabs button:hover:not([aria-selected="true"]) { background: var(--ledger-heading); }
 .billing-ledger-tabs button[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .billing-ledger-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; position: relative; z-index: 1; }
-.billing-ledger-tabs button span { font-size: 12px; min-width: 24px; padding: 1px 5px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text); }
+.billing-ledger-tabs button span { font-size: 14px; min-width: 24px; padding: 1px 5px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); }
 .billing-ledger-tabs button[aria-selected="true"] span { border-color: var(--accent); }
 .billing-ledger-filters { display: grid; grid-template-columns: minmax(180px, 1.5fr) repeat(3, minmax(130px, 1fr)); gap: 12px; align-items: end; padding: 14px 12px; background: var(--ledger-band); border: 1px solid var(--ledger-line); }
-.billing-ledger-filters label { display: grid; gap: 6px; min-width: 0; font-size: 12px; font-weight: 600; color: var(--text); }
+.billing-ledger-filters label { display: grid; gap: 6px; min-width: 0; font-size: 14px; font-weight: 600; color: var(--text); }
 .billing-ledger-filters .billing-ledger-sort { display: none; }
 .billing-ledger-filters input, .billing-ledger-filters select { min-width: 0; width: 100%; min-height: 44px; font-size: 14px; font-weight: 400; color: var(--text); }
 .billing-ledger-search > div { position: relative; }
 .billing-ledger-search svg { position: absolute; top: 14px; left: 10px; pointer-events: none; }
 .billing-ledger-search input { padding-left: 34px; }
-.billing-ledger .billing-ledger-search input[type="search"] { appearance: none; padding: 10px 10px 10px 34px; min-height: 44px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); line-height: 22px; }
-.billing-ledger-totals { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin: 0; padding: 12px; color: var(--text); font-size: 13px; }
+.billing-ledger .billing-ledger-search input[type="search"] { appearance: none; padding: 10px 10px 10px 34px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); line-height: 22px; }
+.billing-ledger-totals { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; margin: 0; padding: 12px; color: var(--text); font-size: 14px; }
 .billing-ledger-totals > div { display: flex; gap: 14px; flex-wrap: wrap; color: var(--text); }
-.billing-ledger-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; border: 1px solid var(--ledger-line); }
+.billing-ledger-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; border: 1px solid var(--ledger-line); }
 .billing-ledger-table > caption { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .billing-ledger-table th, .billing-ledger-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--ledger-line); vertical-align: middle; overflow-wrap: anywhere; }
-.billing-ledger-table th { color: var(--text); font-size: 12px; background: var(--ledger-heading); border-bottom-width: 2px; }
+.billing-ledger-table th { color: var(--text); font-size: 14px; background: var(--ledger-heading); border-bottom-width: 2px; }
 .billing-ledger-table tbody > tr:not(.billing-ledger-detail):nth-child(even) { background: var(--ledger-band); }
 .billing-ledger-table tbody > tr:not(.billing-ledger-detail):hover { background: color-mix(in srgb, var(--accent) 7%, var(--paper)); }
 .billing-ledger-table th:nth-child(1) { width: 12%; }
@@ -11569,14 +11234,14 @@ dialog.sync-confirm-dialog { width: min(520px, calc(100vw - 24px)); max-width: c
 .billing-ledger-table th:nth-child(7) { width: 12%; }
 .billing-ledger-table th:nth-child(8) { width: 9%; }
 .billing-ledger-table th:nth-child(9) { width: 112px; }
-.billing-ledger-table th button { display: inline-flex; align-items: center; gap: 4px; padding: 0; min-height: 32px; border: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; font-weight: 700; text-align: left; }
+.billing-ledger-table th button { display: inline-flex; align-items: center; gap: 4px; padding: 0; min-height: 44px; border: 0; border-radius: 0; background: none; color: inherit; font-size: inherit; font-weight: 700; text-align: left; }
 .billing-ledger-table th svg { flex-shrink: 0; }
 .billing-invoice-link { color: var(--accent); background: none; border: 0; border-radius: 0; padding: 0; min-height: 44px; font-weight: 600; text-align: left; overflow-wrap: anywhere; }
 .billing-ledger-table .billing-ledger-amount { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 .billing-ledger-actions { white-space: nowrap; }
-.billing-ledger-actions > button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--accent); }
+.billing-ledger-actions > button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--accent); }
 .billing-ledger-actions > button + button { margin-left: 4px; }
-.billing-ledger-status { display: inline-block; font-size: 12px; font-weight: 600; }
+.billing-ledger-status { display: inline-block; font-size: 14px; font-weight: 600; }
 .billing-ledger-status.status-overdue { color: var(--danger); }
 .billing-ledger-status.status-bezahlt { color: var(--good); }
 .billing-ledger-table tbody > tr.is-expanded { background: color-mix(in srgb, var(--accent) 10%, var(--paper)); }
@@ -11597,7 +11262,7 @@ dialog.sync-confirm-dialog { width: min(520px, calc(100vw - 24px)); max-width: c
   .billing-ledger-table { font-size: 14px; }
   .billing-ledger-table tbody > tr:not(.billing-ledger-detail) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 0; border-bottom: 1px solid var(--ledger-line); }
   .billing-ledger-table td { display: block; border: 0; min-width: 0; padding: 6px 8px; }
-  .billing-ledger-table td[data-label]::before { display: block; content: attr(data-label); color: var(--muted); font-size: 11px; font-weight: 400; margin-bottom: 3px; }
+  .billing-ledger-table td[data-label]::before { display: block; content: attr(data-label); color: var(--muted); font-size: 14px; font-weight: 400; margin-bottom: 3px; }
   .billing-ledger-table td:first-child { grid-column: 1 / -1; }
   .billing-ledger-table .billing-ledger-actions { grid-column: 1 / -1; text-align: right; }
   .billing-ledger-table .billing-ledger-amount { text-align: left; }
@@ -11613,10 +11278,10 @@ dialog.sync-confirm-dialog { width: min(520px, calc(100vw - 24px)); max-width: c
 }
 .billing-editor { min-width: 0; background: var(--paper); color: var(--foreground); padding: 20px; border: 1px solid var(--line); border-radius: 8px; }
 .billing-editor-title { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-.billing-editor-title h2 { margin: 0; font-size: 22px; }
-.billing-editor label { display: grid; align-content: start; gap: 6px; min-width: 0; font-size: 13px; }
-.billing-editor :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--line); border-radius: 6px; padding: 9px; background: var(--paper-soft); color: var(--foreground); font: inherit; font-size: 16px; }
-:root .billing-editor button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 10px 12px; border-radius: 6px; }
+.billing-editor-title h2 { margin: 0; font-size: 20px; }
+.billing-editor label { display: grid; align-content: start; gap: 6px; min-width: 0; font-size: 14px; }
+.billing-editor :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 9px; background: var(--paper-soft); color: var(--foreground); font: inherit; font-size: 16px; }
+:root .billing-editor button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 44px; padding: 10px 12px; border-radius: 8px; }
 .billing-editor-head { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
 .billing-editor-head > label { grid-column: span 2; }
 .billing-editor-head > label:nth-child(-n+2) { grid-column: span 3; }
@@ -11625,7 +11290,7 @@ dialog.sync-confirm-dialog { width: min(520px, calc(100vw - 24px)); max-width: c
 .billing-editor-lines { padding: 18px 0; }
 .billing-editor-line { display: grid; grid-template-columns: minmax(70px, 1fr) minmax(120px, 1fr) minmax(140px, 2.5fr) repeat(5, minmax(60px, .8fr)) minmax(100px, 1fr) 94px; gap: 8px; align-items: end; border: 0; border-bottom: 1px solid var(--line); padding: 10px 0 18px; margin: 0 0 14px; min-width: 0; }
 .billing-editor-line-actions { display: flex; gap: 6px; justify-content: flex-end; justify-self: end; }
-.billing-article-field { display: grid; gap: 6px; min-width: 0; font-size: 13px; }
+.billing-article-field { display: grid; gap: 6px; min-width: 0; font-size: 14px; }
 .billing-customer-control { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .billing-customer-control select { flex: 1; }
 .billing-custom-article { display: flex; align-items: end; gap: 8px; margin-top: 12px; }
@@ -11644,13 +11309,12 @@ dialog.billing-master-dialog { width: min(720px, calc(100vw - 24px)); max-width:
 .billing-article-results small { color: var(--muted); }
 .administration-shell.administration-embedded { width: 100%; max-width: none; margin: 0; padding: 20px; }
 .administration-embedded h1 { font-size: 24px; margin: 0 0 20px; }
-.administration-links a[aria-current="page"] { background: rgba(255, 255, 255, .12); color: #fff; border-radius: 6px; }
 .feedback-workspace form { max-width: 800px; }
 .feedback-workspace form > button { justify-self: end; width: auto; }
 :root .billing-editor-line-actions button { width: 44px; height: 44px; padding: 8px; }
 .billing-editor-line .billing-editor-comment { grid-column: 1 / -1; }
 .invoice-line-comment { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
-.billing-editor-line legend { color: var(--muted); font-size: 12px; }
+.billing-editor-line legend { color: var(--muted); font-size: 14px; }
 .billing-editor-line-sum { display: grid; align-content: center; gap: 8px; text-align: right; min-height: 66px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .billing-editor-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, .6fr); gap: 32px; padding: 20px 0; border-top: 1px solid var(--line); }
 .billing-editor-totals { margin: 0; align-self: end; }
@@ -11696,11 +11360,11 @@ dialog.billing-preview-dialog { width: min(1100px, calc(100vw - 24px)); max-widt
 .compact-list .service-row-open { grid-template-columns: 130px minmax(0, 1fr) 220px; }
 .compact-list .resource-row-open { grid-template-columns: 46px minmax(0, 1fr) 100px; }
 .resource-row-open > div { min-width: 0; display: grid; gap: 2px; }
-.service-master-rows .master-row-open .service-master-price { grid-column: auto; justify-self: end; white-space: normal; text-align: right; font-weight: 500; }
+.service-master-rows .master-row-open .service-master-price { grid-column: auto; justify-self: end; white-space: normal; text-align: right; font-weight: 400; }
 .service-master-rows .master-row-open .service-master-main,
 .service-master-rows .master-row-open .service-master-side { grid-column: auto; }
 .service-master-rows .master-row-open :is(strong, small, .service-master-category) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.service-master-rows .master-row-open small { font-size: 12px; font-weight: 400; }
+.service-master-rows .master-row-open small { font-size: 14px; font-weight: 400; }
 .service-master-rows .master-row-open .service-master-main strong { color: var(--foreground); font-size: 14px; font-weight: 600; }
 .master-data-workspace .resource-operations-toggle { max-width: 100%; min-height: 44px; height: auto; white-space: normal; }
 .resource-operations-toggle svg { flex-shrink: 0; }
@@ -11727,7 +11391,7 @@ dialog.billing-preview-dialog { width: min(1100px, calc(100vw - 24px)); max-widt
 @media (max-width: 600px) {
   .service-master-rows > article, .resource-master-rows > .resource-table-row { gap: 8px; padding: 8px; }
   .compact-list .service-row-open { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .service-master-rows .master-row-open .service-master-price { justify-self: start; text-align: left; font-size: 12px; }
+  .service-master-rows .master-row-open .service-master-price { justify-self: start; text-align: left; font-size: 14px; }
   .compact-list .resource-row-open { grid-template-columns: 32px minmax(0, 1fr); gap: 4px 6px; }
   .resource-row-open .resource-table-preview { grid-column: 1; grid-row: 1 / 3; width: 32px; height: 32px; }
   .resource-row-open > div:not(.resource-table-preview) { grid-column: 2; }

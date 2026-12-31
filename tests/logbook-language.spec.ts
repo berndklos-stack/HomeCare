@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection, revealSection, switchLanguage } from "./helpers/navigation";
 import { defaultResourceTypes } from "../lib/resourceTypes";
 
 test.beforeEach(async ({ page }) => {
@@ -9,8 +10,10 @@ test("Bedienoberflaeche folgt der App-Sprache unabhaengig von der Fahrzeugsprach
   await page.goto("/");
   await expect(page.locator("main")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
 
-  await page.getByLabel("Sprache").selectOption("sv");
-  await page.getByRole("button", { name: "Grunddata", exact: true }).click();
+  await switchLanguage(page, "sv");
+  await expect(page.getByTestId("nav-group-settings")).toHaveText("Inställningar");
+  await expect(await revealSection(page, "masterData")).toHaveText("Grunddata");
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Resurser", exact: true }).click();
   await page.locator("article").filter({ hasText: "Servicebil Kolaretorp" }).first().click();
 
@@ -24,7 +27,7 @@ test("Bedienoberflaeche folgt der App-Sprache unabhaengig von der Fahrzeugsprach
   await expect(resourceDialog.getByRole("cell", { name: "Tjänsteresa", exact: true })).toBeVisible();
   await resourceDialog.getByRole("button", { name: "Stäng resurs" }).click();
 
-  await page.getByLabel("Språk").selectOption("de");
+  await switchLanguage(page, "de");
   await page.getByRole("button", { name: "Fahrt", exact: true }).click();
 
   const tripDialog = page.locator(".quick-trip-modal");
@@ -42,8 +45,8 @@ test("Bedienoberflaeche folgt der App-Sprache unabhaengig von der Fahrzeugsprach
 test("Neue Fahrtaktionen werden auf Englisch angezeigt", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("main")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
-  await page.getByLabel("Sprache").selectOption("en");
-  await page.getByTestId("nav-masterData").click();
+  await switchLanguage(page, "en");
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Resources", exact: true }).click();
   await page.locator("article").filter({ hasText: "Servicebil Kolaretorp" }).first().click();
   const resourceDialog = page.locator(".resource-editor-modal, .resource-editor-workspace");

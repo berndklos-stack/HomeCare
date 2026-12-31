@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection, switchTheme } from "./helpers/navigation";
 import { companyLogoSource, maxCompanyLogoLength } from "../lib/companyLogo";
 
 test("Dunkles SVG-Firmenlogo bleibt im dunklen Seitenmenue lesbar", async ({ page }) => {
@@ -8,7 +9,7 @@ test("Dunkles SVG-Firmenlogo bleibt im dunklen Seitenmenue lesbar", async ({ pag
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Firma", exact: true }).click();
   await page.getByLabel("Firmenlogo hochladen", { exact: true }).setInputFiles(process.env.WORKCORE_LOGO_TEST_FILE || {
     name: "black-logo.svg", mimeType: "image/svg+xml",
@@ -20,7 +21,7 @@ test("Dunkles SVG-Firmenlogo bleibt im dunklen Seitenmenue lesbar", async ({ pag
   const logo = page.locator(".sidebar .brand img");
   await expect(logo).toBeVisible();
   for (const theme of ["light", "dark"]) {
-    if (theme === "dark") await page.getByRole("button", { name: "Dunkelmodus", exact: true }).click();
+    if (theme === "dark") await switchTheme(page, "Dunkelmodus");
     await expect(logo).toHaveClass(/company-brand-image-invert/);
     await expect(logo).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(logo).toHaveCSS("filter", "invert(1)");
@@ -61,7 +62,7 @@ for (const width of [320, 390, 820, 1440]) test(`Firmenlogo aus Stammdaten hochl
   const brand = page.locator(".sidebar .brand");
   await expect(brand).toHaveText("Logo Test GmbH");
   await expect(brand.locator("img")).toHaveCount(0);
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Firma", exact: true }).click();
   const image = await page.evaluate(() => {
     const canvas = document.createElement("canvas"); canvas.width = 240; canvas.height = 60;
@@ -106,7 +107,7 @@ for (const width of [320, 390, 820, 1440]) test(`Firmenlogo aus Stammdaten hochl
   await page.screenshot({ path: `test-results/company-logo-${width}-${test.info().project.name}.png` });
   await page.reload();
   await expect(brand.getByRole("img", { name: "Logo Test GmbH", exact: true })).toBeVisible();
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Firma", exact: true }).click();
   await page.getByRole("button", { name: "Firmenlogo entfernen", exact: true }).click();
   await page.getByRole("button", { name: "Firmenstammdaten speichern", exact: true }).click();
@@ -136,7 +137,7 @@ for (const width of [390, 820]) test(`SVG-Logo wird transparentes PNG und bleibt
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Firma", exact: true }).click();
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" style="width:99999px;height:99999px"><style>.brand-fill{fill:#0071e3}</style><rect class="brand-fill" x="20" y="20" width="160" height="60"/></svg>';
   await page.getByLabel("Firmenlogo hochladen", { exact: true }).setInputFiles({ name: "logo.svg", mimeType: "image/svg+xml", buffer: Buffer.from(svg) });
@@ -176,7 +177,7 @@ for (const [name, content] of Object.entries(unsafeSvgs)) test(`SVG mit ${name} 
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Firma", exact: true }).click();
   await page.getByLabel("Firmenlogo hochladen", { exact: true }).setInputFiles({ name: "unsafe.svg", mimeType: "image/svg+xml", buffer: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="100" height="50">${content}</svg>`) });
   await expect(page.locator(".archive-notice")).toContainText("SVG konnte nicht sicher geladen werden");

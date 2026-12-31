@@ -1,4 +1,8 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { openSection } from './helpers/navigation';
+
+// Phones reach the field view with a single tap in the bottom bar.
+const openField = async (page: Page) => { if (page.viewportSize()!.width <= 780) await page.getByTestId('tab-field').tap(); else await openSection(page, 'field'); };
 
 test.use({ isMobile: true, hasTouch: true });
 
@@ -37,7 +41,7 @@ for (const width of [390, 820]) for (const days of [1, 3]) for (const photoQuota
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
   await expect(page.locator('main.app')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
-  await page.getByTestId('nav-field').tap();
+  await openField(page);
   await page.getByRole('button', { name: /Vor-Ort-Eingaben/ }).first().tap();
   const task = page.locator('.service-task-list article').first();
   const checkbox = task.locator('.field-task-head input[type="checkbox"]');
@@ -55,7 +59,7 @@ for (const width of [390, 820]) for (const days of [1, 3]) for (const photoQuota
   if (photoQuota) await expect(page.locator('.captured-photo-card')).toHaveCount(1);
   await page.reload();
   await expect(page.locator('main.app')).toHaveAttribute('data-ready', 'true', { timeout: 30_000 });
-  await page.getByTestId('nav-field').tap();
+  await openField(page);
   await expect(checkbox).toBeChecked();
   await expect(task.getByRole('spinbutton', { name: 'Minuten Tuer pruefen', exact: true })).toHaveValue('25');
   await expect(task.getByRole('textbox', { name: 'Hinweis Tuer pruefen', exact: true })).toHaveValue('Tuer eingestellt');
@@ -79,7 +83,7 @@ test('Materialentwurf uebersteht eine Auftragsaktualisierung waehrend der Eingab
   }, job);
   await page.goto('/');
   await expect(page.locator('main.app')).toHaveAttribute('data-ready', 'true');
-  await page.getByTestId('nav-field').tap();
+  await openField(page);
   if (!await page.getByPlaceholder('Verbrauchtes Material oder Besonderheiten').isVisible()) {
     await page.getByRole('button', { name: /^Materialeingabe/ }).first().tap();
   }

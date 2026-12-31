@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import QRCode from "qrcode";
 import { readFileSync } from "node:fs";
 import { storageLocationPath } from "../lib/locationLabel";
@@ -24,7 +25,7 @@ for (const mobile of [false, true]) test(`Standort archivieren erhaelt Lagerplae
   await page.route("**/api/sync-mutations", (route) => route.fulfill({ status: 503, json: { error: "OFFLINE_TEST" } }));
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
   async function openLocations() {
-    await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+    await openSection(page, "inventory");
     await page.getByRole("tab", { name: "Stammdaten", exact: true }).click();
     await page.getByRole("tab", { name: "Standorte", exact: true }).click();
   }
@@ -68,7 +69,7 @@ for (const mobile of [false, true]) test(`Lagerorttypen archivieren mit Bestaeti
   await page.route("**/api/sync-mutations", (route) => route.fulfill({ status: 503, json: { error: "OFFLINE_TEST" } }));
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await page.getByRole("tab", { name: "Stammdaten", exact: true }).click();
   await page.getByRole("tab", { name: "Lagerorttypen", exact: true }).click();
   const table = page.getByRole("table", { name: "Lagerorttypen", exact: true });
@@ -111,7 +112,7 @@ test("Kommissionierung storniert nur nach Bestaetigung mit Grund und verschwinde
   return route.fulfill({ json: { id: order.id, revision: 2 } });
  });
  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
- await page.getByRole("button", { name: "Lager & Material", exact: true }).click(); await page.getByRole("tab", { name: "Scanabläufe", exact: true }).click();
+ await openSection(page, "inventory"); await page.getByRole("tab", { name: "Scanabläufe", exact: true }).click();
  await page.getByRole("region", { name: "Scanabläufe", exact: true }).getByRole("button", { name: "Kommissionierung", exact: true }).click();
  await page.getByRole("combobox", { name: "Kommissionierauftrag auswählen", exact: true }).selectOption(order.id);
  await page.getByRole("button", { name: "Kommissionierung stornieren", exact: true }).click();
@@ -169,7 +170,7 @@ for (const mobile of [false, true]) test(`Kommissionierplatz Abholcode und Auftr
   return route.fulfill({ json: { rows, count: rows.length } });
  });
  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
- await page.getByRole("button", { name: "Lager & Material", exact: true }).click(); await page.getByRole("tab", { name: "Scanabläufe", exact: true }).click();
+ await openSection(page, "inventory"); await page.getByRole("tab", { name: "Scanabläufe", exact: true }).click();
  await page.getByRole("region", { name: "Scanabläufe", exact: true }).getByRole("button", { name: "Kommissionierung", exact: true }).click();
  if (mobile) {
   const choice = page.getByRole("combobox", { name: "Kommissionierauftrag auswählen", exact: true });
@@ -246,7 +247,7 @@ for (const mode of ["alias", "legacy", "scanner", "camera", "vehicle"]) test(`Ab
   return route.fulfill({ json: { rows, count: rows.length } });
  });
  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
- await page.getByRole("button", { name: "Lager & Material", exact: true }).click(); await page.getByRole("tab", { name: "Scanabläufe", exact: true }).click();
+ await openSection(page, "inventory"); await page.getByRole("tab", { name: "Scanabläufe", exact: true }).click();
  await page.getByRole("region", { name: "Scanabläufe", exact: true }).getByRole("button", { name: "Warenausgang & Abholung", exact: true }).click();
  if (mode === "camera") await page.getByRole("button", { name: "Mit Kamera scannen", exact: true }).click();
  else {
@@ -279,7 +280,7 @@ for (const mobile of [false, true]) test(`Lieferungen ohne Bestellung in Einkauf
  await page.route("**/api/operations?**", (route) => route.fulfill({ json: { rows: [], count: 0, active: true } }));
  await page.route("**/api/goods-receipts?**", (route) => { reads.push(route.request().url()); return route.fulfill({ json: { rows: [receipt], count: 1, items: new URL(route.request().url()).searchParams.has("id") ? items : [] } }); });
  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
- await page.getByRole("button", { name: "Lager & Material", exact: true }).click(); await page.getByRole("button", { name: "Lieferanten & Einkauf", exact: true }).click();
+ await openSection(page, "inventory"); await page.getByRole("button", { name: "Lieferanten & Einkauf", exact: true }).click();
  await page.getByRole("tab", { name: "Bestellungen/Lieferungen", exact: true }).click();
  const table = page.getByRole("table", { name: "Lieferungen ohne Bestellung", exact: true });
  await expect(table).toContainText("4321"); await expect(table).toContainText("Bernd Klos");
@@ -312,7 +313,7 @@ for (const withOrder of [false, true]) test(`Scan-Auswahl und gemeinsamer Warene
  const posts: Record<string, unknown>[] = [];
  await page.route("**/api/goods-receipts", (route) => { const body = route.request().postDataJSON(); posts.push(body); return route.fulfill({ json: { id: body.id } }); });
  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
- await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+ await openSection(page, "inventory");
  await page.getByRole("tab", { name: "Scanabläufe", exact: true }).click();
  const chooser = page.getByRole("region", { name: "Scanabläufe", exact: true });
  await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -363,7 +364,7 @@ for (const mobile of [false, true]) test(`Scan-Umlagerung mit Teilmenge und Best
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await page.getByRole("tab", { name: "Scanabläufe", exact: true }).click();
   await page.getByRole("region", { name: "Scanabläufe", exact: true }).getByRole("button", { name: "Umlagerung scannen", exact: true }).click();
   const dialog = page.getByRole("region", { name: "Umlagerung scannen", exact: true });
@@ -423,7 +424,7 @@ test("Kamera liest echten QR-Code und beendet den Videostream", async ({ page, b
   await page.route("**/api/operations?**", (route) => route.fulfill({ json: new URL(route.request().url()).searchParams.get("entity") === "stock_status" ? { active: true } : { rows: [], count: 0 } }));
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await page.getByRole("tab", { name: "Scanabläufe", exact: true }).click();
   await page.getByRole("region", { name: "Scanabläufe", exact: true }).getByRole("button", { name: "Umlagerung scannen", exact: true }).click();
   const dialog = page.getByRole("region", { name: "Umlagerung scannen", exact: true });
@@ -449,7 +450,7 @@ for (const mobile of [false, true]) test(`Materialstammdaten und Lagerplaetze bl
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   const tabs = page.getByRole("tablist", { name: "Lager & Material", exact: true });
   await expect(tabs.getByRole("tab")).toHaveCount(5);
   await expect(page.getByRole("tab", { name: "Material", exact: true })).toHaveCount(0);
@@ -534,7 +535,7 @@ for (const mobile of [false, true]) test(`Lagerreiter trennen Ansichten und zeig
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   const filter = page.getByRole("combobox", { name: "Bezeichnung", exact: true }).filter({ has: page.getByRole("option", { name: "Alle Materialien", exact: true }) });
   await expect(filter).toHaveValue("");
   const materials = await filter.locator("option").evaluateAll((options) => options.filter((option) => (option as HTMLOptionElement).value).slice(0, 2).map((option) => ({ id: (option as HTMLOptionElement).value, label: option.textContent! })));
@@ -580,7 +581,7 @@ for (const mobile of [false, true]) test(`Scancodes bleiben Text ${mobile ? "mob
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await page.getByRole("tab", { name: "Stammdaten", exact: true }).click();
   await page.getByRole("tab", { name: "Material", exact: true }).click();
   await page.getByRole("button", { name: "Neues Material anlegen", exact: true }).click();
@@ -670,7 +671,7 @@ test("Materialaktionen nur im Editor und archivierte Materialzeilen sind bearbei
   await page.route("**/api/operations?**", (route) => route.fulfill({ json: new URL(route.request().url()).searchParams.get("entity") === "stock_status" ? { active: true } : { rows: [], count: 0 } }));
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await page.getByRole("tab", { name: "Stammdaten", exact: true }).click();
   await page.getByRole("tab", { name: "Material", exact: true }).click();
   const row = page.locator("article.clickable-record-row").first();
@@ -702,7 +703,7 @@ for (const mobile of [false, true]) test(`Beschaffung ist direkt am Material bea
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await expect(page.getByRole("table", { name: "Beschaffung", exact: true })).toHaveCount(0);
   await page.getByRole("tab", { name: "Stammdaten", exact: true }).click();
   await page.getByRole("tab", { name: "Material", exact: true }).click();
@@ -733,7 +734,7 @@ test("Lageroeffnung zeigt Beschaffung nicht vor der Lageruebersicht", async ({ p
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await expect(page.getByRole("heading", { name: "Beschaffung", exact: true })).toHaveCount(0);
   releaseStatus();
   await expect(page.getByRole("heading", { name: "Bestandsübersicht", exact: true })).toBeVisible();
@@ -753,7 +754,7 @@ for (const direction of ["in", "out", "transfer"]) test(`Korrektur bucht ${direc
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await page.getByRole("combobox", { name: "Bezeichnung", exact: true }).selectOption({ index: 1 });
   await page.getByRole("tab", { name: "Buchungen", exact: true }).click();
   const row = page.getByRole("table", { name: "Buchungen", exact: true }).locator("tbody tr").first();
@@ -797,7 +798,7 @@ test("Lageransicht verwendet die Panel- und Kennzahlgestaltung der Auswertung", 
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Auswertung", exact: true }).click();
+  await openSection(page, "analytics");
   const panel = page.locator(".analytics-view > .panel").first();
   await expect(panel).toBeVisible();
   const appearance = (element: Element) => {
@@ -807,7 +808,7 @@ test("Lageransicht verwendet die Panel- und Kennzahlgestaltung der Auswertung", 
   const panelStyle = await panel.evaluate(appearance);
   const metricStyle = await panel.locator(".analytics-summary-grid .analytics-metric").first().evaluate(appearance);
   await page.screenshot({ path: `test-results/analytics-reference-${test.info().project.name}.png` });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   const stockPanel = page.getByRole("heading", { name: "Bestandsübersicht", exact: true }).locator("xpath=ancestor::section[1]");
   await expect(stockPanel).toBeVisible();
   expect(await stockPanel.evaluate(appearance)).toEqual(panelStyle);
@@ -839,7 +840,7 @@ for (const mobile of [false, true]) test(`Materialstammdaten kehren ohne alten L
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await expect(page.getByText("Materialbestand, Lagerorte, Ein- und Ausgänge sowie Einkaufsbelege zentral verwalten.", { exact: true })).not.toBeVisible();
   const material = page.getByRole("combobox", { name: "Bezeichnung", exact: true }).filter({ has: page.getByRole("option", { name: "Alle Materialien", exact: true }) });
   await expect(material).toBeVisible();
@@ -883,7 +884,7 @@ for (const mobile of [false, true]) test(`Materialstammdaten kehren ohne alten L
   await expect(page.getByRole("dialog")).toContainText("Inventur · INV 001");
   await page.getByRole("dialog").getByRole("button", { name: "Schließen", exact: true }).first().click();
   const filterBounds = await material.boundingBox();
-  expect(filterBounds!.height).toBeGreaterThanOrEqual(48);
+  expect(filterBounds!.height).toBeGreaterThanOrEqual(44);
   if (!mobile) expect(filterBounds!.width).toBeGreaterThanOrEqual(400);
   const directionColors = [];
   for (const direction of ["Eingang", "Ausgang", "Umbuchung"]) {
@@ -965,7 +966,7 @@ for (const mobile of [false, true]) test(`Spaltenfilter kombinieren alle Liefera
   });
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30000 });
-  await page.getByRole("button", { name: "Lager & Material", exact: true }).click();
+  await openSection(page, "inventory");
   await expect(page.getByRole("button", { name: "Beschaffung", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Lieferanten & Einkauf", exact: true }).click();
   let table = page.getByRole("table", { name: "Lieferanten", exact: true });

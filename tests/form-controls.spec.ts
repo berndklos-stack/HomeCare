@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { openSection, switchTheme } from "./helpers/navigation";
 import { defaultResourceTypes } from "../lib/resourceTypes";
 
 async function expectEqualHeights(scope: Locator) {
@@ -26,7 +27,7 @@ for (const width of [320, 390, 820, 1440]) {
     await page.setViewportSize({ width, height: 1100 });
     await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
     for (const [section, selector] of [["customers", ".list-toolbar"], ["communication", ".communication-toolbar"], ["billing", ".billing-ledger-filters"]]) {
-      await page.getByTestId(`nav-${section}`).click();
+      await openSection(page, `${section}`);
       const toolbar = page.locator(selector).first();
       await expect(toolbar).toBeVisible();
       await expectEqualHeights(toolbar);
@@ -45,7 +46,7 @@ for (const width of [320, 390, 820, 1440]) {
   test(`Rechnungsfelder gleich hoch und Kommentare je Position freiwillig bei ${width}px`, async ({ page }, info) => {
     await page.setViewportSize({ width, height: 1100 });
     await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByTestId("nav-billing").click();
+    await openSection(page, "billing");
     await page.getByRole("button", { name: "Neue Rechnung", exact: true }).click();
     const editor = page.getByRole("region", { name: "Rechnung bearbeiten", exact: true });
     await editor.getByRole("combobox", { name: "Kunde", exact: true }).selectOption("HEIGHT-C");
@@ -82,11 +83,11 @@ for (const width of [320, 390, 820, 1440]) {
   test(`Firmenfelder auch im Dunkelmodus gleich hoch bei ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1100 });
     await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByTestId("nav-masterData").click();
+    await openSection(page, "masterData");
     await page.getByRole("navigation", { name: "Stammdaten", exact: true }).getByRole("button", { name: "Firma", exact: true }).click();
     const form = page.locator(".company-details-form");
     await expectEqualHeights(form);
-    await page.getByRole("button", { name: "Dunkelmodus", exact: true }).click();
+    await switchTheme(page, "Dunkelmodus");
     await expectEqualHeights(form);
     const select = form.getByRole("combobox", { name: "Standardwährung", exact: true });
     await select.selectOption("EUR"); await expect(select).toHaveValue("EUR");

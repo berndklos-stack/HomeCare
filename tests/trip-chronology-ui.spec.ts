@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openSection, switchLanguage } from "./helpers/navigation";
 import { defaultResourceTypes } from "../lib/resourceTypes";
 import { latestCompletedTripForDate, maximumTripEndForDate } from "../lib/tripChronology";
 
@@ -15,7 +16,7 @@ for (const width of [390, 820]) test(`Widerspruechliche Septemberfahrt ist keine
   });
   await page.route("**/api/resource-types", route => route.fulfill({ json: { types: defaultResourceTypes.map(type => ({ ...type, revision: 1 })) } }));
   await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Ressourcen", exact: true }).click();
   await page.locator("article").filter({ hasText: "Konfliktfahrzeug" }).first().click();
   const resource = page.locator(".resource-editor-modal, .resource-editor-workspace");
@@ -47,7 +48,7 @@ for (const width of [390, 820]) test(`Septemberfahrten ohne Uhrzeit werden lueck
   await page.route("**/api/resource-types", route => route.fulfill({ json: { types: defaultResourceTypes.map(type => ({ ...type, revision: 1 })) } }));
   await page.goto("/");
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Ressourcen", exact: true }).click();
   await page.locator("article").filter({ hasText: "Septemberfahrzeug" }).first().click();
   const resource = page.locator(".resource-editor-modal, .resource-editor-workspace");
@@ -140,16 +141,16 @@ for (const mobile of [false, true]) test(`Historische Fahrt: Zeitwahl, Vorschlag
   });
   await page.reload();
   await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true", { timeout: 30_000 });
-  await page.getByTestId("nav-masterData").click();
+  await openSection(page, "masterData");
   await page.getByRole("button", { name: "Ressourcen", exact: true }).click();
   await page.locator("article").filter({ hasText: "Servicebil Kolaretorp" }).first().click();
   const resource = page.locator(".resource-editor-modal, .resource-editor-workspace");
   await resource.getByRole("button", { name: "Fahrtenbuch", exact: true }).click();
   await expect(resource.getByLabel("Offene Kilometerluecken")).toContainText("185 km");
-  await page.getByLabel("Sprache", { exact: true }).selectOption("sv");
+  await switchLanguage(page, "sv");
   await expect(resource.getByLabel("Kilometerluckor")).toContainText("till");
   await expect(resource.locator('.logbook-table td[data-label="Typ"]').first()).toHaveText("Tjänsteresa");
-  await page.getByLabel("Språk", { exact: true }).selectOption("de");
+  await switchLanguage(page, "de");
   await expect(resource.locator('.logbook-table td[data-label="Art"]').first()).toHaveText("Dienstfahrt");
   if (mobile) {
     const table = resource.locator(".logbook-table");

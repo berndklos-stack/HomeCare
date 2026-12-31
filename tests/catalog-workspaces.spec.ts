@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { openSection } from "./helpers/navigation";
 import { defaultResourceTypes } from "../lib/resourceTypes";
 
 async function alignedActions(list: Locator, width: number) {
@@ -33,7 +34,7 @@ for (const width of [320, 390, 820, 1440]) {
     ])));
     await page.reload();
     await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByTestId("nav-masterData").click();
+    await openSection(page, "masterData");
     await page.getByRole("navigation", { name: "Stammdaten", exact: true }).getByRole("button", { name: "Leistungen", exact: true }).click();
     const list = page.locator(".service-master-rows");
     await expect(list).toBeVisible();
@@ -71,7 +72,7 @@ for (const width of [320, 390, 820, 1440]) {
     await page.route("**/api/resource-types", route => route.fulfill({ json: { types: defaultResourceTypes } }));
     await page.goto("/");
     await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true");
-    await page.getByTestId("nav-masterData").click();
+    await openSection(page, "masterData");
     await page.getByRole("navigation", { name: "Stammdaten", exact: true }).getByRole("button", { name: "Ressourcen", exact: true }).click();
     const list = page.locator(".resource-master-rows");
     await expect(list).toBeVisible();

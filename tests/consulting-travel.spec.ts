@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openRowMenu, openSection } from "./helpers/navigation";
 import { readFileSync } from "node:fs";
 import { consultingTravelAmount, consultingTravelTotal, consultingTravelValid } from "../lib/consultingTravel";
 import { serviceListTotals, exportServiceListPdf } from "../lib/consultingServiceList";
@@ -59,7 +60,7 @@ for (const width of [320, 820, 1440]) test(`Fahrtkosten erfassen bearbeiten abre
     localStorage.setItem("kolaretorp-customers", JSON.stringify([{ id: "TRAVEL-C", name: "Testkunde", language: "Deutsch", contacts: [], objects: [] }]));
     localStorage.setItem("kolaretorp-jobs", JSON.stringify([{ id: "TRAVEL-J", customerId: "TRAVEL-C", objectId: "OBJ-1001", billable: true, title: "Laufende Montage", status: "in Arbeit", priority: "normal", dueDate: "2026-10-30", description: "", assignedTo: "Demo", type: "Sonstiges", schedule: { type: "einmalig" }, checklist: [], consulting: { enabled: true, openEnded: true, hourlyRate: "800", currency: "SEK", entries: [] } }]));
   });
-  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-jobs").click();
+  await page.goto("/"); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "jobs");
   await page.getByRole("button", { name: "Leistung erfassen", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Leistung erfassen", exact: true });
   await dialog.getByLabel("Startzeit", { exact: true }).fill("10:00"); await dialog.getByLabel("Endzeit", { exact: true }).fill("11:00"); await dialog.getByLabel("Tätigkeit", { exact: true }).fill("Montage mit Anfahrt");
@@ -70,7 +71,7 @@ for (const width of [320, 820, 1440]) test(`Fahrtkosten erfassen bearbeiten abre
   await expect(dialog).toContainText("95,63 SEK");
   await dialog.screenshot({ path: info.outputPath(`travel-entry-${width}.png`) });
   await dialog.getByRole("button", { name: "Leistung speichern", exact: true }).click();
-  await page.reload(); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await page.getByTestId("nav-jobs").click();
+  await page.reload(); await expect(page.locator("main.app")).toHaveAttribute("data-ready", "true"); await openSection(page, "jobs");
   await page.getByRole("button", { name: "Leistungsnachweise (1)", exact: true }).click();
   await expect(page.locator(".consulting-entry-history")).toContainText("25,5 km");
   await page.getByRole("button", { name: /^Leistung bearbeiten / }).click();
@@ -78,6 +79,7 @@ for (const width of [320, 820, 1440]) test(`Fahrtkosten erfassen bearbeiten abre
   await expect(edit.getByLabel("Gefahrene Kilometer", { exact: true })).toHaveValue("25,5");
   await edit.getByLabel("Gefahrene Kilometer", { exact: true }).fill("30"); await edit.getByLabel("Preis pro km (SEK)", { exact: true }).fill("4");
   await edit.getByRole("button", { name: "Änderungen speichern", exact: true }).click();
+  await openRowMenu(page.locator(".job-row").first());
   await page.getByRole("button", { name: "Offene Leistungen abrechnen", exact: true }).click();
   const bill = page.getByRole("dialog", { name: "Offene Leistungen abrechnen", exact: true });
   await expect(bill).toContainText("920,00 SEK");
