@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an der Kolaretorp Service App werden hier
 protokolliert. Die App zeigt die aktuelle Version zusätzlich direkt in der
 Oberfläche an.
 
+## 1.428.37 - 2027-01-02
+
+- Neue Auftraege erhalten eine eindeutige Kennung statt einer aus der Anzahl der Auftraege berechneten Nummer. Bisher konnte ein neuer Auftrag einen vorhandenen ueberschreiben und dessen Positionen in Mobil vor Ort zeigen.
+- Regressionstest fuer die Auftragsanlage ergaenzt. Keine Datenbankaenderung; bereits ueberschriebene Auftraege werden dadurch nicht wiederhergestellt.
+
 ## 1.428.36 - 2026-12-30
 
 - Kundendubletten-Aktion in einer eigenen, dezenten Aktionszeile der Kundenliste statt ueber dem Listenkopf anzeigen.
