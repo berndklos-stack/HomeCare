@@ -4,13 +4,18 @@ Alle nennenswerten Änderungen an der Kolaretorp Service App werden hier
 protokolliert. Die App zeigt die aktuelle Version zusätzlich direkt in der
 Oberfläche an.
 
-## 1.429.0 - 2026-12-31
+## 1.429.0 - 2027-01-02
 
 - Menue in sechs Gruppen gliedern: Dashboard, Tagesgeschaeft, Kunden & Objekte, Abrechnung & Lager, Auswertung, Einstellungen. Alle bisherigen Bereiche und die persoenliche Reihenfolge bleiben erhalten.
 - Handy mit fester Leiste unten: Mobil vor Ort ist von jeder Seite mit einem Tipp erreichbar. Mehr oeffnet das vollstaendige Menue.
 - Firmenlogo und Leitsatz auf allen Bildschirmgroessen im Rahmen anzeigen. Sprache, Hell/Dunkel, Mandant und Abmelden im Profilmenue zusammenfassen.
 - Dashboard nach Heute, Ueberfaellig und naechsten sieben Tagen gliedern, Serien nur einmal zeigen. Auftraege mit einer Hauptaktion je Zeile, weitere Aktionen im Menue. Kalender in der Einsatzplanung zuerst.
 - Schriftgroessen, Knoepfe, Filter, Felder und Farben auf allen Seiten vereinheitlichen. Druck- und Rechnungsvorlagen unveraendert. Keine Datenbankaenderung.
+
+## 1.428.37 - 2027-01-02
+
+- Neue Auftraege erhalten eine eindeutige Kennung statt einer aus der Anzahl der Auftraege berechneten Nummer. Bisher konnte ein neuer Auftrag einen vorhandenen ueberschreiben und dessen Positionen in Mobil vor Ort zeigen.
+- Regressionstest fuer die Auftragsanlage ergaenzt. Keine Datenbankaenderung; bereits ueberschriebene Auftraege werden dadurch nicht wiederhergestellt.
 
 ## 1.428.36 - 2026-12-30
 

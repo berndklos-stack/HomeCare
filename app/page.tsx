@@ -11610,7 +11610,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
   }
 
   function saveJob() {
-    const id = editingJobId ?? `JOB-${2410 + jobs.length}`;
+    const id = editingJobId ?? createEntityId("JOB");
     const existingJob = jobs.find((job) => job.id === editingJobId);
     const jobObject = activeObjects.find((object) => object.id === selectedObjectId) ?? objects.find((object) => object.id === selectedObjectId);
     if (!jobObject) {
