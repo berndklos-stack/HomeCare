@@ -633,6 +633,25 @@ button {
   grid-column: 1 / -1;
 }
 
+.archive-blocked {
+  background: var(--paper-soft);
+  border-left: 3px solid var(--danger);
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  padding: 12px;
+}
+
+.archive-blocked p {
+  margin: 0;
+}
+
+.archive-blocked > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .danger-action {
   color: var(--danger);
 }

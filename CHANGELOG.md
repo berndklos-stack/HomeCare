@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an der Kolaretorp Service App werden hier
 protokolliert. Die App zeigt die aktuelle Version zusätzlich direkt in der
 Oberfläche an.
 
+## 1.429.2 - 2027-01-02
+
+- Kunde archivieren: Sind noch aktive Objekte zugeordnet, erscheint direkt beim Knopf ein Hinweis mit Grund und Schaltflaechen zum Oeffnen dieser Objekte. Bisher passierte sichtbar nichts.
+- Objekt archivieren: Offene Einsaetze, die das Archivieren verhindern, ebenfalls direkt beim Knopf nennen. Die Regeln selbst bleiben unveraendert. Keine Datenbankaenderung.
+
 ## 1.429.1 - 2027-01-02
 
 - Untere Leiste auf dem Handy: Nur der Knopf der geoeffneten Seite ist blau gefuellt. Mobil vor Ort war bisher immer gefuellt, die anderen Knoepfe wechselten nur die Schriftfarbe. Keine Datenbankaenderung.

@@ -1,10 +1,11 @@
 export const appVersion = {
-  version: "1.429.1",
+  version: "1.429.2",
   releaseDate: "2027-01-02",
   label: "WorkCore",
 };
 
 export const versionHistory = [
+  { version: "1.429.2", date: "2027-01-02", changes: ["Beim Archivieren von Kunden und Objekten sichtbar anzeigen, was noch im Weg steht; zugeordnete Objekte direkt aus dem Hinweis oeffnen"] },
   { version: "1.429.1", date: "2027-01-02", changes: ["Untere Leiste auf dem Handy: nur der Knopf der geoeffneten Seite ist blau gefuellt"] },
   { version: "1.429.0", date: "2027-01-02", changes: ["Menue in sechs Gruppen gliedern; alle Bereiche und die persoenliche Reihenfolge bleiben erhalten", "Mobil vor Ort auf dem Handy von jeder Seite mit einem Tipp ueber die feste Leiste unten oeffnen", "Dashboard, Auftraege und Einsatzplanung uebersichtlicher gliedern; Logo, Schriften, Knoepfe und Farben auf allen Seiten vereinheitlichen"] },
   { version: "1.428.37", date: "2027-01-02", changes: ["Neue Auftraege erhalten immer eine eigene, eindeutige Kennung und ueberschreiben keinen vorhandenen Auftrag mehr", "Mobil vor Ort startet bei neuen Auftraegen ohne Positionen, Zeiten und Notizen frueherer Einsaetze; keine Datenbankaenderung"] },

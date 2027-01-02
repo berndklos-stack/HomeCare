@@ -9200,6 +9200,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
   });
   const [quickTripDraftLoaded, setQuickTripDraftLoaded] = useState(false);
   const [recordNotice, setRecordNotice] = useState("");
+  const [archiveBlockedId, setArchiveBlockedId] = useState<string | null>(null);
   const [localCacheFull, setLocalCacheFull] = useState(false);
   useEffect(() => {
     const handleQuota = () => setLocalCacheFull(true);
@@ -10553,6 +10554,8 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
   const selectedObject = activeObjects.find((object) => object.id === selectedObjectId) ?? activeObjects[0] ?? objects[0];
   const editingObject = objects.find((object) => object.id === editingObjectId);
   const editingCustomer = customers.find((customer) => customer.id === editingCustomerId);
+  const customerArchiveBlockers = (customer: CustomerRecord) => activeObjects.filter((object) => customer.objects.includes(object.id));
+  const objectArchiveBlockers = (object: ObjectRecord) => jobs.filter((job) => job.objectId === object.id && !["offerte", "erledigt", "abgerechnet", "storniert"].includes(job.status));
   const filteredObjects = activeObjects.filter((object) =>
     [object.name, object.owner, object.address, object.region, object.carePackage, object.type ?? "Objekt"]
       .join(" ")
@@ -10614,6 +10617,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
   }
 
   function openEditObject(object: ObjectRecord) {
+    setArchiveBlockedId(null);
     setEditingObjectId(object.id);
     setSelectedObjectId(object.id);
     setNewObject(objectToForm(object));
@@ -10670,8 +10674,9 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
   }
 
   function archiveObject(object: ObjectRecord) {
-    const openJobs = jobs.filter((job) => job.objectId === object.id && !["offerte", "erledigt", "abgerechnet", "storniert"].includes(job.status));
+    const openJobs = objectArchiveBlockers(object);
     if (openJobs.length > 0) {
+      setArchiveBlockedId(object.id);
       setRecordNotice(`Objekt "${object.name}" kann nicht archiviert werden: offene Einsätze ${openJobs.map((job) => job.title).join(", ")}.`);
       return false;
     }
@@ -10718,6 +10723,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
   }
 
   function openEditCustomer(customer: CustomerRecord) {
+    setArchiveBlockedId(null);
     setCustomerDuplicateReview([]);
     setSection("customers");
     setEditingCustomerId(customer.id);
@@ -11048,8 +11054,9 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
   }
 
   function archiveCustomer(customer: CustomerRecord) {
-    const assignedObjects = activeObjects.filter((object) => customer.objects.includes(object.id));
+    const assignedObjects = customerArchiveBlockers(customer);
     if (assignedObjects.length > 0) {
+      setArchiveBlockedId(customer.id);
       setRecordNotice(`Kunde "${customer.name}" kann nicht archiviert werden: noch zugeordnete Objekte ${assignedObjects.map((object) => object.name).join(", ")}.`);
       return false;
     }
@@ -14173,6 +14180,8 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
                 language={language} languageOptions={customerLanguageOptions} objects={activeObjects}
                 isArchived={Boolean(editingCustomer?.archived)} onAutoSave={editingCustomerId ? autosaveCustomer : undefined}
                 onSaveConditions={editingCustomerId ? saveCustomerServiceConditions : undefined}
+                archiveBlockers={editingCustomer && archiveBlockedId === editingCustomer.id ? customerArchiveBlockers(editingCustomer) : []}
+                onOpenObject={(object) => { setEditingCustomerId(null); setModal(null); openEditObject(object); }}
                 onArchive={editingCustomer ? () => { if (archiveCustomer(editingCustomer)) { setEditingCustomerId(null); setModal(null); } } : undefined}
                 onDelete={editingCustomer?.archived ? () => { if (deleteCustomer(editingCustomer)) { setEditingCustomerId(null); setModal(null); } } : undefined}
                 onRestore={editingCustomer?.archived ? () => { if (restoreCustomer(editingCustomer)) { setEditingCustomerId(null); setModal(null); } } : undefined}
@@ -14209,6 +14218,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
                 object={editingObject}
                 objectStatusOptions={objectStatusOptions}
                 objectTypeDefinitions={objectTypeDefinitions}
+                archiveBlockers={editingObject && archiveBlockedId === editingObject.id ? objectArchiveBlockers(editingObject) : []}
                 onArchive={editingObject ? () => {
                   if (archiveObject(editingObject)) closeObjectEditor();
                 } : undefined}
@@ -24697,6 +24707,11 @@ function MasterDataView({
   );
 }
 
+// Stable reference: scrolls once when the notice appears, so the phone tab bar never covers it.
+function revealArchiveNotice(node: HTMLDivElement | null) {
+  node?.scrollIntoView({ block: "center" });
+}
+
 function ObjectEditorPage({
   customers,
   jobs,
@@ -24704,6 +24719,7 @@ function ObjectEditorPage({
   object,
   objectStatusOptions,
   objectTypeDefinitions,
+  archiveBlockers,
   onArchive,
   onBack,
   onAutoSave,
@@ -24724,6 +24740,7 @@ function ObjectEditorPage({
   object?: ObjectRecord;
   objectStatusOptions: string[];
   objectTypeDefinitions: ObjectTypeDefinition[];
+  archiveBlockers?: JobRecord[];
   onArchive?: () => void;
   onBack: () => void;
   onAutoSave?: (value: NewObjectFormState) => void;
@@ -24755,6 +24772,16 @@ function ObjectEditorPage({
             </button>
           </div>
         </div>
+        {object && !object.archived && archiveBlockers && archiveBlockers.length > 0 && (
+          <div className="archive-blocked" role="alert" ref={revealArchiveNotice}>
+            <strong>{language === "sv" ? "Kan inte arkiveras ännu" : language === "en" ? "Cannot be archived yet" : "Archivieren noch nicht möglich"}</strong>
+            <p>{language === "sv"
+              ? "Det finns fortfarande öppna uppdrag. Slutför eller avboka dem först:"
+              : language === "en"
+                ? "There are still open jobs. Complete or cancel them first:"
+                : "Es gibt noch offene Einsätze. Bitte zuerst abschließen oder stornieren:"} {archiveBlockers.map((job) => job.title).join(", ")}</p>
+          </div>
+        )}
         {object && (
           <div className="record-dialog-actions">
             {object.archived ? (
@@ -25602,6 +25629,8 @@ function CustomerForm({
   customer,
   customerId,
   isArchived = false,
+  archiveBlockers,
+  onOpenObject,
   language,
   languageOptions,
   setCustomer,
@@ -25620,6 +25649,8 @@ function CustomerForm({
   customer: CustomerFormState;
   customerId?: string;
   isArchived?: boolean;
+  archiveBlockers?: ObjectRecord[];
+  onOpenObject?: (object: ObjectRecord) => void;
   language: Language;
   languageOptions: string[];
   setCustomer: (value: CustomerFormState) => void;
@@ -25978,6 +26009,23 @@ function CustomerForm({
         </div>
       )}
       <button className="primary-button wide" onClick={onSubmit} type="button">{submitLabel}</button>
+      {!isArchived && archiveBlockers && archiveBlockers.length > 0 && (
+        <div className="wide archive-blocked" role="alert" ref={revealArchiveNotice}>
+          <strong>{language === "sv" ? "Kunden kan inte arkiveras ännu" : language === "en" ? "This customer cannot be archived yet" : "Kunde kann noch nicht archiviert werden"}</strong>
+          <p>{language === "sv"
+            ? "Aktiva objekt är fortfarande kopplade till kunden. Arkivera objekten först, eller ta bort kopplingen här och spara kunden."
+            : language === "en"
+              ? "Active objects are still assigned to this customer. Archive the objects first, or remove the assignment here and save the customer."
+              : "Dem Kunden sind noch aktive Objekte zugeordnet. Bitte zuerst die Objekte archivieren oder hier die Zuordnung entfernen und den Kunden speichern."}</p>
+          <div>
+            {archiveBlockers.map((object) => (
+              <button className="ghost-button" key={object.id} onClick={() => onOpenObject?.(object)} type="button">
+                {language === "sv" ? `Öppna ${object.name}` : language === "en" ? `Open ${object.name}` : `${object.name} öffnen`}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {(onArchive || onRestore || onDelete) && (
         <div className="wide record-dialog-actions">
           {isArchived ? (
