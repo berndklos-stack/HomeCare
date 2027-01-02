@@ -14878,7 +14878,7 @@ function WorkCoreHomePage({ initialSection = "dashboard", portalOnly = false }: 
         tabs={[
           { id: "dashboard", label: mobileTabLabels[language].dashboard, icon: <Home size={22} /> },
           { id: "jobs", label: mobileTabLabels[language].jobs, icon: <ClipboardList size={22} /> },
-          { id: "field", label: mobileTabLabels[language].field, icon: <Wrench size={22} />, primary: true },
+          { id: "field", label: mobileTabLabels[language].field, icon: <Wrench size={22} /> },
           { id: "customers", label: mobileTabLabels[language].customers, icon: <UsersRound size={22} /> },
         ]}
         toggleMore={() => setMobileMenuOpen((open) => !open)}

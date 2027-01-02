@@ -4,6 +4,10 @@ Alle nennenswerten Änderungen an der Kolaretorp Service App werden hier
 protokolliert. Die App zeigt die aktuelle Version zusätzlich direkt in der
 Oberfläche an.
 
+## 1.429.1 - 2027-01-02
+
+- Untere Leiste auf dem Handy: Nur der Knopf der geoeffneten Seite ist blau gefuellt. Mobil vor Ort war bisher immer gefuellt, die anderen Knoepfe wechselten nur die Schriftfarbe. Keine Datenbankaenderung.
+
 ## 1.429.0 - 2027-01-02
 
 - Menue in sechs Gruppen gliedern: Dashboard, Tagesgeschaeft, Kunden & Objekte, Abrechnung & Lager, Auswertung, Einstellungen. Alle bisherigen Bereiche und die persoenliche Reihenfolge bleiben erhalten.
